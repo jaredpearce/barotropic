@@ -1,10 +1,12 @@
-import { act, render, screen } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { AlertCardData } from '@/lib/alerts';
 import { DeskMap } from './DeskMap';
+import { useTheme } from '@/lib/hooks/use-theme';
 import {
   MAP_DEFAULT_ZOOM,
+  MAP_LIGHT_STYLE_URL,
   MAP_MAX_ZOOM,
   MAP_MIN_ZOOM,
   OPENFREEMAP_DARK_STYLE_URL,
@@ -188,6 +190,19 @@ const STATIONS = [
   { id: 'KJNX', name: 'Johnston Regional Airport', latitude: 35.54, longitude: -78.39 },
 ];
 
+function ThemeSwitchingDeskMap() {
+  const { setTheme } = useTheme();
+
+  return (
+    <>
+      <button onClick={() => setTheme('light')} type="button">
+        Use light map theme
+      </button>
+      <DeskMap {...CARY} />
+    </>
+  );
+}
+
 function lastMap() {
   const map = mocks.FakeMap.instances.at(-1);
   if (!map) throw new Error('Expected a map instance');
@@ -201,6 +216,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  window.localStorage.clear();
   vi.unstubAllGlobals();
 });
 
@@ -240,6 +256,29 @@ describe('DeskMap integration', () => {
 
     unmount();
     expect(map.removed).toBe(true);
+  });
+
+  it('Use Case: applies the light basemap when the light theme is selected', async () => {
+    window.localStorage.setItem('barotropic.theme', 'light');
+
+    render(<DeskMap {...CARY} />);
+
+    await waitFor(() => {
+      expect(lastMap().options.style).toBe(MAP_LIGHT_STYLE_URL);
+    });
+  });
+
+  it('Use Case: updates the basemap when the user switches to the light theme', async () => {
+    const user = userEvent.setup();
+    render(<ThemeSwitchingDeskMap />);
+    const darkMap = lastMap();
+
+    await user.click(screen.getByRole('button', { name: 'Use light map theme' }));
+
+    await waitFor(() => {
+      expect(lastMap().options.style).toBe(MAP_LIGHT_STYLE_URL);
+    });
+    expect(darkMap.removed).toBe(true);
   });
 
   it('Use Case: hides the loading state after the style and tiles load', () => {

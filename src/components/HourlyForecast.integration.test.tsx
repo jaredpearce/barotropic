@@ -33,6 +33,7 @@ function forecastResponse(hours: NormalizedWeatherRecord[], utcOffsetSeconds = 0
 }
 
 afterEach(() => {
+  window.localStorage.clear();
   vi.unstubAllGlobals();
 });
 
@@ -61,6 +62,28 @@ describe('HourlyForecast integration', () => {
     expect(requestedUrl.searchParams.get('lat')).toBe('35.7915');
     expect(requestedUrl.searchParams.get('lon')).toBe('-78.7811');
     expect(requestedUrl.searchParams.get('models')).toBe('gfs');
+  });
+
+  it('Use Case: updates the 24-hour forecast to metric when selected', async () => {
+    window.localStorage.setItem('barotropic.unit-system', 'metric');
+    vi.stubGlobal(
+      'fetch',
+      vi
+        .fn()
+        .mockResolvedValue(
+          forecastResponse([forecastRecord('2026-11-03T09:00', { windSpeedMps: 5 })]),
+        ),
+    );
+
+    renderWithProviders(
+      <HourlyForecast latitude={POINT.latitude} longitude={POINT.longitude} now={NOW} />,
+    );
+
+    expect(
+      await screen.findByRole('listitem', { name: '9:00 AM forecast 20° rain' }),
+    ).toBeInTheDocument();
+    expect(screen.getByText('°C')).toBeInTheDocument();
+    expect(screen.getByText('5 m/s')).toBeInTheDocument();
   });
 
   it('Use Case: starts at the current hour and hides earlier forecast hours', async () => {

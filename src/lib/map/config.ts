@@ -8,6 +8,8 @@
 
 /** OpenFreeMap dark style used by default. */
 export const OPENFREEMAP_DARK_STYLE_URL = 'https://tiles.openfreemap.org/styles/dark';
+/** OpenFreeMap light style used when the application theme is light. */
+export const OPENFREEMAP_LIGHT_STYLE_URL = 'https://tiles.openfreemap.org/styles/positron';
 
 /**
  * Base-reflectivity radar tiles from the Iowa Environmental Mesonet.
@@ -60,9 +62,13 @@ export type MapCenter = [longitude: number, latitude: number];
  *
  * Pure so the fallback rules can be tested without mutating the environment.
  */
-export function resolveMapStyleUrl(override?: string | null): string {
+export function resolveMapStyleUrl(
+  override?: string | null,
+  theme: 'light' | 'dark' = 'dark',
+): string {
   const trimmed = override?.trim();
-  return trimmed ? trimmed : OPENFREEMAP_DARK_STYLE_URL;
+  if (trimmed) return trimmed;
+  return theme === 'light' ? OPENFREEMAP_LIGHT_STYLE_URL : OPENFREEMAP_DARK_STYLE_URL;
 }
 
 /** Resolve the radar tile template, preferring an explicit override when set. */
@@ -73,6 +79,11 @@ export function resolveRadarTileUrl(override?: string | null): string {
 
 /** Style URL used by the map, with an optional deployment override. */
 export const MAP_STYLE_URL = resolveMapStyleUrl(process.env.NEXT_PUBLIC_MAP_STYLE_URL);
+/** Light basemap style, with an optional deployment override. */
+export const MAP_LIGHT_STYLE_URL = resolveMapStyleUrl(
+  process.env.NEXT_PUBLIC_MAP_LIGHT_STYLE_URL,
+  'light',
+);
 
 /** Radar tile template used by the map, with an optional deployment override. */
 export const MAP_RADAR_TILE_URL = resolveRadarTileUrl(process.env.NEXT_PUBLIC_RADAR_TILE_URL);

@@ -172,6 +172,10 @@
     @apply relative;
   }
 
+  .app-topnav-profile-menu {
+    @apply relative;
+  }
+
   .app-topnav-menu-panel {
     @apply absolute right-0 z-50 flex flex-col;
     top: calc(100% + 4px);
@@ -183,11 +187,24 @@
     box-shadow: var(--nav-shadow);
   }
 
+  .app-topnav-profile-menu .app-topnav-menu-panel {
+    width: 144px;
+  }
+
   .app-topnav-menu-item {
     @apply flex h-8 items-center gap-1 px-2;
     color: var(--nav-text);
     text-decoration: none;
     white-space: nowrap;
+  }
+
+  button.app-topnav-menu-item {
+    width: 100%;
+    border: 0;
+    background: transparent;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
   }
 
   .app-topnav-menu-item + .app-topnav-menu-item {

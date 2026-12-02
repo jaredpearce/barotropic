@@ -55,13 +55,9 @@ describe('TopNavigation', () => {
       'href',
       '/track-record',
     );
-    expect(screen.getByRole('link', { name: 'Settings' })).toHaveAttribute('href', '/settings');
     expect(screen.getByRole('button', { name: 'Ask Barotropic' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Cary, NC/i })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Profile settings' })).toHaveAttribute(
-      'href',
-      '/settings#profile',
-    );
+    expect(screen.getByRole('button', { name: 'Profile' })).toBeInTheDocument();
   });
 
   it('marks the current route as active', () => {
@@ -86,7 +82,6 @@ describe('TopNavigation', () => {
     await user.click(trigger);
     expect(trigger).toHaveAttribute('aria-expanded', 'true');
     expect(screen.getByRole('menu')).toBeInTheDocument();
-    expect(screen.getByRole('menuitem', { name: 'Settings' })).toHaveAttribute('href', '/settings');
     expect(screen.getByRole('menuitem', { name: 'Compare' })).toHaveAttribute('href', '/compare');
     expect(screen.getByRole('menuitem', { name: 'Forecast' })).toHaveAttribute(
       'href',
@@ -99,6 +94,35 @@ describe('TopNavigation', () => {
 
     await user.keyboard('{Escape}');
     expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+  });
+
+  it('Use Case: opens settings from the Profile dropdown in a drawer', async () => {
+    const user = userEvent.setup();
+    stubAppFetch();
+
+    renderWithProviders(<TopNavigation />);
+
+    await user.click(screen.getByRole('button', { name: 'Profile' }));
+    await user.click(screen.getByRole('menuitem', { name: 'Settings' }));
+
+    expect(screen.getByRole('dialog', { name: 'Settings' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Settings', level: 1 })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Imperial/ })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+
+    await user.click(screen.getByRole('button', { name: /Metric/ }));
+
+    expect(screen.getByRole('button', { name: /Metric/ })).toHaveAttribute('aria-pressed', 'true');
+    expect(window.localStorage.getItem('barotropic.unit-system')).toBe('metric');
+
+    await user.click(screen.getByRole('button', { name: /Light/ }));
+    expect(document.documentElement.dataset.theme).toBe('light');
+    expect(window.localStorage.getItem('barotropic.theme')).toBe('light');
+
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('dialog', { name: 'Settings' })).not.toBeInTheDocument();
   });
 
   it('Use Case: searches for a place and updates the selected navigation location', async () => {

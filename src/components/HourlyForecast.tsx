@@ -2,6 +2,7 @@
 
 import { useId } from 'react';
 import { formatTemperatureDegrees, formatWindSpeed } from '@/lib/conditions/format';
+import { useUnitSystem } from '@/lib/hooks/use-unit-system';
 import { formatHourLabel, selectUpcomingHours } from '@/lib/forecast/hourly';
 import { conditionFromWeatherCode } from '@/lib/forecast/weather-code';
 import { useHourlyForecast } from '@/lib/hooks/use-hourly-forecast';
@@ -15,6 +16,7 @@ interface HourlyForecastProps {
 }
 
 export function HourlyForecast({ latitude, longitude, now }: HourlyForecastProps) {
+  const { unitSystem } = useUnitSystem();
   const headingId = useId();
   const { hours, utcOffsetSeconds, status, error, refresh } = useHourlyForecast({
     latitude,
@@ -52,7 +54,7 @@ export function HourlyForecast({ latitude, longitude, now }: HourlyForecastProps
             <div className="app-forecast-header">
               <span>Time</span>
               <span />
-              <span>°F</span>
+              <span>{unitSystem === 'imperial' ? '°F' : '°C'}</span>
               <span>PoP</span>
               <span>Wind</span>
             </div>
@@ -69,9 +71,9 @@ export function HourlyForecast({ latitude, longitude, now }: HourlyForecastProps
                       ? '—'
                       : `${Math.round(hour.precipitationProbabilityPercent)}%`
                   }
-                  temperature={formatTemperatureDegrees(hour.temperatureC)}
+                  temperature={formatTemperatureDegrees(hour.temperatureC, unitSystem)}
                   timeLabel={formatHourLabel(hour.timestamp)}
-                  wind={formatWindSpeed(hour.windSpeedMps)}
+                  wind={formatWindSpeed(hour.windSpeedMps, unitSystem)}
                 />
               );
             })}

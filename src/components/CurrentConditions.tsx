@@ -2,7 +2,8 @@
 
 import { useId } from 'react';
 import { buildConditionTiles } from '@/lib/conditions';
-import { formatTemperatureDegrees } from '@/lib/conditions/format';
+import { formatTemperature } from '@/lib/conditions/format';
+import { useUnitSystem } from '@/lib/hooks/use-unit-system';
 import type { CurrentConditionsStatus } from '@/lib/hooks/use-current-conditions';
 import type { CurrentConditions as CurrentConditionsData } from '@/types/domain';
 import ConditionTile from './ConditionTile';
@@ -35,6 +36,7 @@ export function CurrentConditions({
   refresh,
   className,
 }: CurrentConditionsProps) {
+  const { unitSystem } = useUnitSystem();
   const headingId = useId();
 
   const classes = ['app-section', 'current-conditions'];
@@ -43,7 +45,9 @@ export function CurrentConditions({
   const isLoading = status === 'idle' || status === 'loading';
   const hasObservation = status === 'success' && conditions !== null;
   const tiles = hasObservation
-    ? buildConditionTiles(conditions).filter((tile) => tile.kind !== 'temperature')
+    ? buildConditionTiles(conditions, { units: unitSystem }).filter(
+        (tile) => tile.kind !== 'temperature',
+      )
     : [];
   const heading = conditions?.stationId
     ? `Current conditions · ${conditions.stationId}`
@@ -83,7 +87,7 @@ export function CurrentConditions({
         <>
           <div className="app-conditions-section">
             <span className="app-conditions-temp">
-              {formatTemperatureDegrees(conditions.temperature)}
+              {formatTemperature(conditions.temperature, unitSystem)}
             </span>
           </div>
           {conditions.condition ? (

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   MAP_DEFAULT_ZOOM,
+  OPENFREEMAP_LIGHT_STYLE_URL,
   MAP_MAX_ZOOM,
   MAP_MIN_ZOOM,
   OPENFREEMAP_DARK_STYLE_URL,
@@ -20,6 +21,10 @@ describe('resolveMapStyleUrl', () => {
     expect(resolveMapStyleUrl('  https://example.com/style.json  ')).toBe(
       'https://example.com/style.json',
     );
+  });
+
+  it('Use Case: resolves the light basemap when the light theme is selected', () => {
+    expect(resolveMapStyleUrl(undefined, 'light')).toBe(OPENFREEMAP_LIGHT_STYLE_URL);
   });
 });
 
