@@ -53,6 +53,7 @@ function conditionsResponse(currentConditions: NormalizedObservation | null) {
 }
 
 afterEach(() => {
+  window.localStorage.clear();
   vi.unstubAllGlobals();
 });
 
@@ -82,6 +83,19 @@ describe('CurrentConditions integration', () => {
     expect(requestedUrl.toString()).toContain('/api/nws/point');
     expect(requestedUrl.searchParams.get('lat')).toBe('35.7915');
     expect(requestedUrl.searchParams.get('lon')).toBe('-78.7811');
+  });
+
+  it('Use Case: updates current conditions to metric when selected', async () => {
+    window.localStorage.setItem('barotropic.unit-system', 'metric');
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(conditionsResponse(OBSERVATION)));
+
+    renderWithProviders(
+      <CurrentConditionsHarness latitude={POINT.latitude} longitude={POINT.longitude} />,
+    );
+
+    expect(await screen.findByText('29°C')).toBeInTheDocument();
+    expect(screen.getByText('1012.4 hPa')).toBeInTheDocument();
+    expect(screen.getByText(/5 m\/s/)).toBeInTheDocument();
   });
 
   it('Use Case: shows an empty state when the endpoint has no observation', async () => {

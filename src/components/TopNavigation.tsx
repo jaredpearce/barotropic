@@ -26,6 +26,7 @@ import { locationLabel, type LocationResult, type SelectedLocation } from '@/lib
 import { useSelectedLocation } from '@/lib/hooks/use-selected-location';
 import { useTheme } from '@/lib/hooks/use-theme';
 import BarotropicLogo from './BarotropicLogo';
+import SettingsDrawer from './SettingsDrawer';
 
 type NavIcon = ComponentType<SVGProps<SVGSVGElement>>;
 
@@ -40,7 +41,6 @@ const NAV_ITEMS: NavItem[] = [
   { href: '/forecasts', label: 'Forecast', Icon: GlobeAltIcon },
   { href: '/compare', label: 'Compare', Icon: BeakerIcon },
   { href: '/track-record', label: 'Track record', Icon: ChartBarIcon },
-  { href: '/settings', label: 'Settings', Icon: Cog6ToothIcon },
 ];
 
 function isActivePath(pathname: string | null, href: string): boolean {
@@ -81,6 +81,8 @@ export const TopNavigation: React.FC = () => {
 
   const [now, setNow] = useState<Date | null>(null);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
+  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isLocationPickerOpen, setIsLocationPickerOpen] = useState(false);
   const [searchText, setSearchText] = useState('');
   const [results, setResults] = useState<LocationResult[]>([]);
@@ -88,6 +90,7 @@ export const TopNavigation: React.FC = () => {
   const [locationState, setLocationState] = useState<'idle' | 'loading' | 'error'>('idle');
   const [locationMessage, setLocationMessage] = useState('');
   const menuRef = useRef<HTMLDivElement>(null);
+  const profileMenuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setNow(new Date());
@@ -97,6 +100,7 @@ export const TopNavigation: React.FC = () => {
 
   useEffect(() => {
     setIsMenuOpen(false);
+    setIsProfileMenuOpen(false);
   }, [pathname]);
 
   useEffect(() => {
@@ -118,6 +122,26 @@ export const TopNavigation: React.FC = () => {
       document.removeEventListener('keydown', handleKeyDown);
     };
   }, [isMenuOpen]);
+
+  useEffect(() => {
+    if (!isProfileMenuOpen) return;
+
+    const handlePointerDown = (event: PointerEvent) => {
+      if (profileMenuRef.current && !profileMenuRef.current.contains(event.target as Node)) {
+        setIsProfileMenuOpen(false);
+      }
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setIsProfileMenuOpen(false);
+    };
+
+    document.addEventListener('pointerdown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isProfileMenuOpen]);
 
   async function useCurrentLocation() {
     if (!navigator.geolocation) {
@@ -326,16 +350,41 @@ export const TopNavigation: React.FC = () => {
             )}
           </button>
 
-          <Link
-            aria-label="Profile settings"
-            className="app-topnav-icon-button"
-            href="/settings#profile"
-            title="Profile settings"
-          >
-            <UserIcon aria-hidden="true" className="app-topnav-icon" />
-          </Link>
+          <div className="app-topnav-profile-menu" ref={profileMenuRef}>
+            <button
+              aria-controls="app-profile-menu"
+              aria-expanded={isProfileMenuOpen}
+              aria-haspopup="menu"
+              aria-label="Profile"
+              className="app-topnav-link app-topnav-button"
+              onClick={() => setIsProfileMenuOpen((isOpen) => !isOpen)}
+              title="Profile"
+              type="button"
+            >
+              <UserIcon aria-hidden="true" className="app-topnav-icon" />
+              <span className="app-topnav-label">Profile</span>
+            </button>
+            {isProfileMenuOpen && (
+              <div className="app-topnav-menu-panel" id="app-profile-menu" role="menu">
+                <button
+                  className="app-topnav-menu-item"
+                  onClick={() => {
+                    setIsProfileMenuOpen(false);
+                    setIsSettingsOpen(true);
+                  }}
+                  role="menuitem"
+                  type="button"
+                >
+                  <Cog6ToothIcon aria-hidden="true" className="app-topnav-icon" />
+                  <span>Settings</span>
+                </button>
+              </div>
+            )}
+          </div>
         </div>
       </nav>
+
+      {isSettingsOpen && <SettingsDrawer onClose={() => setIsSettingsOpen(false)} />}
 
       {isLocationPickerOpen && (
         <div

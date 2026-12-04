@@ -13,6 +13,7 @@ import {
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { ALERT_MATCH_LABELS, type AlertCardData } from '@/lib/alerts';
 import {
+  MAP_LIGHT_STYLE_URL,
   MAP_ATTRIBUTION,
   MAP_CENTER_EPSILON,
   MAP_DEFAULT_ZOOM,
@@ -26,6 +27,7 @@ import {
   type MapCoordinates,
   type MapStation,
 } from '@/lib/map/config';
+import { useTheme } from '@/lib/hooks/use-theme';
 import {
   MAP_ALERT_FILL_LAYER_ID,
   MAP_ALERT_LINE_LAYER_ID,
@@ -84,6 +86,7 @@ export function DeskMap({
   alerts = EMPTY_ALERTS,
   stations = EMPTY_STATIONS,
 }: DeskMapProps) {
+  const { theme } = useTheme();
   const descriptionId = useId();
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
@@ -113,7 +116,7 @@ export function DeskMap({
     try {
       map = new MapLibreMap({
         container,
-        style: MAP_STYLE_URL,
+        style: theme === 'light' ? MAP_LIGHT_STYLE_URL : MAP_STYLE_URL,
         center: toMapCenter(positionRef.current),
         zoom: MAP_DEFAULT_ZOOM,
         minZoom: MAP_MIN_ZOOM,
@@ -173,7 +176,7 @@ export function DeskMap({
       mapRef.current = null;
       markerRef.current = null;
     };
-  }, [attempt]);
+  }, [attempt, theme]);
 
   useEffect(() => {
     const map = mapRef.current;
