@@ -7,6 +7,7 @@ import {
   emptyForecastValues,
   forecastDatabase,
   getForecastRevisionHistory,
+  getForecastSnapshot,
   listForecastSnapshots,
   saveForecastRevision,
 } from '../lib/forecast-workspace/db';
@@ -364,5 +365,51 @@ describe('ForecastEditor integration', () => {
     expect(latest.guidance?.[0].runTime).toBe('2026-11-03T11:00:00Z');
     expect(latest.guidance?.[1].runTime).toBeNull();
     expect(latest.guidance?.[1].modelId).toBe('ncep_gfs_seamless');
+  });
+
+  it('persists a late verification target on the location without adding a revision', async () => {
+    const saved = await saveForecastRevision({
+      locationName: 'Boston',
+      latitude: 42.3601,
+      longitude: -71.0589,
+      validStart: '2026-11-03T12:00',
+      values: { ...emptyForecastValues(), high: '25' },
+      reasoning: 'Saved before guidance.',
+    });
+
+    const fetchMock = vi.fn((input: RequestInfo | URL) => {
+      const url = input instanceof Request ? input.url : input.toString();
+      if (url.includes('/api/nws/point')) {
+        return Promise.resolve(
+          Response.json({
+            forecast: nwsForecast,
+            timeZone: 'America/New_York',
+            stationId: 'KBOS',
+            forecastIssuedAt: '2026-11-03T11:00:00Z',
+            retrievedAt: '2026-11-03T12:00:00Z',
+          }),
+        );
+      }
+      if (url.includes('/api/open-meteo/forecast')) {
+        return Promise.resolve(Response.json({ models: {} }));
+      }
+      return Promise.resolve(Response.json({ results: [] }));
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    renderWithProviders(<ForecastEditor forecastId={saved.forecast.id} />);
+
+    await waitFor(
+      async () => {
+        const stored = await getForecastSnapshot(saved.forecast.id);
+        expect(stored?.location?.stationId).toBe('KBOS');
+        expect(stored?.location?.timeZone).toBe('America/New_York');
+      },
+      { timeout: 5000 },
+    );
+
+    const history = await getForecastRevisionHistory(saved.forecast.id);
+    expect(history).toHaveLength(1);
+    expect(history[0].target).toBeUndefined();
   });
 });

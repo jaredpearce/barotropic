@@ -50,7 +50,9 @@ export const NormalizedObservationSchema = z
     precipitationLastHourMm: z.number().nullable().optional(),
     precipitationLast3HoursMm: z.number().nullable().optional(),
     precipitationLast6HoursMm: z.number().nullable().optional(),
-    precipitationQualityControl: z.string().nullable().optional(),
+    precipitationLastHourQualityControl: z.string().nullable().optional(),
+    precipitationLast3HoursQualityControl: z.string().nullable().optional(),
+    precipitationLast6HoursQualityControl: z.string().nullable().optional(),
   })
   .refine((record) => record.issuedAt !== undefined || record.runTime !== undefined, {
     message: 'An observation must include issuedAt or runTime metadata',

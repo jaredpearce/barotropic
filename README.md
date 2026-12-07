@@ -159,10 +159,14 @@ persisted.
 ### Track Record (`/track-record`)
 
 Verify past forecasts against NWS station observations entirely in the browser.
-The screen shows mean absolute error and bias per source and variable, PoP Brier
-scores, a signed-error chart by date, and a list of past forecasts with explicit
-`Pending`, `Insufficient coverage`, and `Missing observations` states. The
-observed high/low rule is documented in [docs/verification-rules.md](./docs/verification-rules.md).
+Opening the screen automatically verifies every forecast whose local day has
+ended and passed the 2-hour observation lag. The screen shows mean absolute
+error and bias per source and variable, PoP Brier scores, a date-anchored
+signed-error chart, and a list of past forecasts with explicit `Pending`,
+`Insufficient coverage`, and `Missing observations` states. Revisions saved
+before verification targets were captured fall back to the current location's
+station and time zone. The observed high/low rule is documented in
+[docs/verification-rules.md](./docs/verification-rules.md).
 
 ## Code Quality
 
@@ -222,7 +226,7 @@ The Compare and Track Record screens share a persisted metric/imperial preferenc
 
 ## Verification Rules
 
-Observed high/low, quality-control eligibility, missing-data handling, DST behavior, and the verification lag are defined in [docs/verification-rules.md](./docs/verification-rules.md), which is the canonical reference for the Track Record screen.
+Observed high/low, per-variable and per-accumulation quality-control eligibility, legacy target fallback, missing-data handling, DST behavior, and the verification lag are defined in [docs/verification-rules.md](./docs/verification-rules.md), which is the canonical reference for the Track Record screen.
 
 ## Deployment
 

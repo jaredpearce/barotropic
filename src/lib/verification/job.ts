@@ -9,10 +9,12 @@
 
 import {
   getObservedDay,
+  listAllForecastLocations,
   listAllForecastRevisions,
   listAllForecasts,
   putObservedDay,
   type Forecast,
+  type ForecastLocation,
   type ForecastRevision,
   type ObservedDayRecord,
 } from '@/lib/forecast-workspace/db';
@@ -110,6 +112,28 @@ interface Candidate {
   leadHours: number;
 }
 
+/**
+ * Prefer the immutable revision target. Revisions created before targets were
+ * captured fall back to the current forecast location, which still stores the
+ * station/time zone from the most recent successful guidance load.
+ */
+function resolveTarget(
+  revision: ForecastRevision,
+  location: ForecastLocation | undefined,
+): { stationId?: string; timeZone?: string } {
+  const target = revision.target;
+  const targetZone = target?.timeZone;
+  const locationZone = location?.timeZone;
+  return {
+    stationId: target?.stationId?.trim() || location?.stationId?.trim() || undefined,
+    timeZone: isValidTimeZone(targetZone)
+      ? targetZone
+      : isValidTimeZone(locationZone)
+        ? locationZone
+        : undefined,
+  };
+}
+
 function baseOf(candidate: Candidate): Omit<PastForecast, 'status' | 'samples'> {
   return {
     forecastId: candidate.forecast.id,
@@ -139,7 +163,6 @@ function errorObservedDay(stationId: string, date: string, timeZone: string): Ob
     stationId,
     date,
     timeZone,
-    timeZoneSource: 'provider',
     status: 'error',
     coverage: { temperatureHours: 0, windHours: 0, precipitationHours: 0, requiredHours: 0 },
     observationsRetrievedAt: new Date().toISOString(),
@@ -168,7 +191,6 @@ async function resolveObservedDay(
       stationId,
       date,
       timeZone,
-      timeZoneSource: 'provider',
       observations,
       observationsRetrievedAt: new Date().toISOString(),
     });
@@ -193,11 +215,13 @@ export async function runVerification(
   const loadObservations = options.loadObservations ?? defaultLoadObservations;
   const concurrency = Math.max(1, options.concurrency ?? DEFAULT_CONCURRENCY);
 
-  const [revisions, forecasts] = await Promise.all([
+  const [revisions, forecasts, locations] = await Promise.all([
     listAllForecastRevisions(),
     listAllForecasts(),
+    listAllForecastLocations(),
   ]);
   const forecastById = new Map(forecasts.map((forecast) => [forecast.id, forecast]));
+  const locationById = new Map(locations.map((location) => [location.id, location]));
 
   const pastForecasts: PastForecast[] = [];
   const warnings: string[] = [];
@@ -218,10 +242,9 @@ export async function runVerification(
     const forecast = forecastById.get(revision.forecastId) as Forecast;
 
     const validDate = forecast.validStart.slice(0, 10);
-    const timeZone = revision.target?.timeZone;
-    const stationId = revision.target?.stationId;
+    const { stationId, timeZone } = resolveTarget(revision, locationById.get(forecast.locationId));
 
-    if (!timeZone || !isValidTimeZone(timeZone) || !stationId) {
+    if (!timeZone || !stationId) {
       counts.unverifiable += 1;
       pushPast({
         forecastId: forecast.id,

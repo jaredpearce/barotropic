@@ -53,9 +53,14 @@ export function normalizeNwsObservation(
     precipitationLastHourMm: normalizeNwsPrecipitation(properties.precipitationLastHour),
     precipitationLast3HoursMm: normalizeNwsPrecipitation(properties.precipitationLast3Hours),
     precipitationLast6HoursMm: normalizeNwsPrecipitation(properties.precipitationLast6Hours),
-    precipitationQualityControl:
-      normalizeNwsQualityControl(properties.precipitationLastHour) ??
-      normalizeNwsQualityControl(properties.precipitationLast3Hours) ??
-      normalizeNwsQualityControl(properties.precipitationLast6Hours),
+    precipitationLastHourQualityControl: normalizeNwsQualityControl(
+      properties.precipitationLastHour,
+    ),
+    precipitationLast3HoursQualityControl: normalizeNwsQualityControl(
+      properties.precipitationLast3Hours,
+    ),
+    precipitationLast6HoursQualityControl: normalizeNwsQualityControl(
+      properties.precipitationLast6Hours,
+    ),
   });
 }

@@ -47,4 +47,22 @@ describe('normalizeNwsObservation', () => {
     expect(observation.pressureHpa).toBeNull();
     expect(observation.timestamp).toBeNull();
   });
+
+  it('Use Case: keeps a separate quality-control flag per precipitation accumulation', () => {
+    const observation = normalizeNwsObservation('KRDU', {
+      properties: {
+        timestamp: '2026-10-21T18:55:00+00:00',
+        precipitationLastHour: { value: 1.2, unitCode: 'wmoUnit:mm', qualityControl: 'S' },
+        precipitationLast3Hours: { value: 3, unitCode: 'wmoUnit:mm', qualityControl: 'V' },
+        precipitationLast6Hours: { value: 4, unitCode: 'wmoUnit:mm' },
+      },
+    });
+
+    expect(observation.precipitationLastHourMm).toBe(1.2);
+    expect(observation.precipitationLastHourQualityControl).toBe('S');
+    expect(observation.precipitationLast3HoursMm).toBe(3);
+    expect(observation.precipitationLast3HoursQualityControl).toBe('V');
+    expect(observation.precipitationLast6HoursMm).toBe(4);
+    expect(observation.precipitationLast6HoursQualityControl).toBeNull();
+  });
 });

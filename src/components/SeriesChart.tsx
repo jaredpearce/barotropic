@@ -21,8 +21,10 @@ export interface SeriesChartProps {
   emptyMessage?: string;
   yDomain?: [number, number];
   showZeroLine?: boolean;
-  /** Compare passes the location zone; Track Record may omit it. */
+  /** Compare passes the location zone; Track Record uses UTC for its date axis. */
   timeZone?: string;
+  /** Force date labels instead of switching to hour labels on short spans. */
+  dateOnly?: boolean;
   formatRunTime?: (value: string) => string;
   formatRetrievedAt?: (value: string) => string;
 }
@@ -66,6 +68,7 @@ function ChartFrame({
   yDomain,
   showZeroLine,
   timeZone,
+  dateOnly,
   formatRunTime,
   formatRetrievedAt,
 }: FrameProps) {
@@ -93,7 +96,7 @@ function ChartFrame({
   const spanMs = maxTime - minTime;
   const tickFormatter = new Intl.DateTimeFormat(
     'en-US',
-    spanMs > 2 * 24 * HOUR_MS
+    dateOnly || spanMs > 2 * 24 * HOUR_MS
       ? { month: 'short', day: 'numeric', timeZone }
       : { hour: 'numeric', minute: '2-digit', hour12: false, timeZone },
   );

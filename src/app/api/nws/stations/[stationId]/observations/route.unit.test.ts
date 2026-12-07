@@ -46,7 +46,9 @@ describe('NWS station observations route', () => {
       temperatureQualityControl: 'V',
       windSpeedQualityControl: 'V',
       precipitationLastHourMm: 1.2,
+      precipitationLastHourQualityControl: 'V',
       precipitationLast3HoursMm: 3,
+      precipitationLast3HoursQualityControl: 'C',
     });
   });
 

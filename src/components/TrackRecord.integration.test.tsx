@@ -40,7 +40,7 @@ function observationsFor(date: string, count = 24): NormalizedObservation[] {
       temperatureQualityControl: 'V',
       windSpeedQualityControl: 'V',
       precipitationLastHourMm: index === 0 ? 0.5 : 0,
-      precipitationQualityControl: 'V',
+      precipitationLastHourQualityControl: 'V',
     };
   });
 }

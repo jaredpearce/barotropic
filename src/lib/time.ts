@@ -30,7 +30,7 @@ function numericParts(
 }
 
 /** Whether `timeZone` is a time zone the runtime understands. */
-export function isValidTimeZone(timeZone: string | null | undefined): boolean {
+export function isValidTimeZone(timeZone: string | null | undefined): timeZone is string {
   if (!timeZone) return false;
   try {
     new Intl.DateTimeFormat('en-US', { timeZone });

@@ -162,7 +162,6 @@ export interface ObservedDayRecord {
   /** YYYY-MM-DD in the target time zone. */
   date: string;
   timeZone: string;
-  timeZoneSource: 'provider' | 'fallback';
   /** Day-level outcome; per-variable values below are present only when that
    * variable met its own coverage threshold. */
   status: ObservedDayStatus;
@@ -195,12 +194,20 @@ this.version(3).stores({
 ### 5.3 Backward compatibility
 
 - Old revisions have no `guidance` or `target`. Verification falls back to:
-  - the current location/forecast coordinates for the target;
+  - the current forecast location's stored `stationId` and `timeZone` for the
+    target;
   - `officialValues` / `modelValues` parsed best-effort into numeric snapshots;
   - `revision.createdAt` as the retrieved time and `runTime: null`.
-- If parsing fails, the source is marked unverifiable, not zero.
+- A non-empty revision `target` always wins over the location fallback. Missing
+  individual target fields are filled from the location.
+- If no station or valid IANA time zone can be resolved, the revision is marked
+  unverifiable, not zero. The browser's own time zone is never substituted.
+- If guidance parsing fails, the affected source is marked unverifiable, not
+  zero.
 - New revisions always write `guidance` and `target`. Do not rewrite old
-  revisions.
+  revisions. If guidance resolves after the draft autosaves, the location's
+  `stationId`/`timeZone` are updated without creating another revision; the
+  existing revision still verifies through the location fallback.
 
 ### 5.4 Verification result types
 
@@ -337,7 +344,11 @@ time-zone helpers pass normal and DST cases; existing AppLayout tests still pass
    - Add precipitation and QC fields to `NormalizedObservation`:
      `temperatureQualityControl`, `windSpeedQualityControl`,
      `precipitationLastHourMm`, `precipitationLast3HoursMm`,
-     `precipitationLast6HoursMm`, `precipitationQualityControl`.
+     `precipitationLast6HoursMm`, and a separate QC flag for each accumulation
+     (`precipitationLastHourQualityControl`,
+     `precipitationLast3HoursQualityControl`,
+     `precipitationLast6HoursQualityControl`). Verification uses a finer
+     accumulation only when its own flag is `V`.
    - Add a `qualityControl` helper in `weather-normalizers.ts` (or the new
      observation normalizer) that reads the per-quantity flag without converting
      it.

@@ -110,6 +110,14 @@ export default function ForecastEditor({ forecastId }: ForecastEditorProps) {
     target: guidance.target,
   };
 
+  // A draft can autosave before guidance resolves. Persist the station/time zone
+  // as soon as they arrive so legacy verification can fall back to the location.
+  const needsTargetPersistence = Boolean(
+    guidance.target?.stationId &&
+    guidance.target?.timeZone &&
+    (!snapshot?.location?.stationId || !snapshot?.location?.timeZone),
+  );
+
   const officialValues =
     guidance.officialStatus === 'loading' || guidance.officialStatus === 'idle'
       ? (snapshot?.revision.officialValues ?? {})
@@ -237,7 +245,7 @@ export default function ForecastEditor({ forecastId }: ForecastEditorProps) {
       return;
     }
 
-    if (signature === savedSignature.current) return;
+    if (signature === savedSignature.current && !needsTargetPersistence) return;
 
     setSaveError('');
     setStatus('Unsaved changes');
@@ -246,7 +254,7 @@ export default function ForecastEditor({ forecastId }: ForecastEditorProps) {
     }, AUTOSAVE_DELAY_MS);
 
     return () => window.clearTimeout(timer);
-  }, [loaded, loadError, saveNow, signature, locationName]);
+  }, [loaded, loadError, needsTargetPersistence, saveNow, signature, locationName]);
 
   useEffect(() => {
     const flush = () => {
