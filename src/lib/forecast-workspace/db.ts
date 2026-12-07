@@ -97,7 +97,6 @@ export interface ObservedDayRecord {
   /** YYYY-MM-DD in the target time zone. */
   date: string;
   timeZone: string;
-  timeZoneSource: 'provider' | 'fallback';
   status: ObservedDayStatus;
   highC?: number;
   lowC?: number;
@@ -219,7 +218,16 @@ export async function saveForecastRevision(input: SaveForecastInput): Promise<Fo
         currentLocation &&
         sameDraft(currentForecast, previousRevision, currentLocation, normalizedInput)
       ) {
-        return { forecast: currentForecast, revision: previousRevision, location: currentLocation };
+        // A guidance refresh alone must not create a revision, but it may still
+        // supply the station/time zone that was missing when the draft saved.
+        const stationId = normalizedInput.target?.stationId ?? currentLocation.stationId;
+        const timeZone = normalizedInput.target?.timeZone ?? currentLocation.timeZone;
+        let location = currentLocation;
+        if (stationId !== currentLocation.stationId || timeZone !== currentLocation.timeZone) {
+          location = { ...currentLocation, stationId, timeZone };
+          await forecastDatabase.locations.put(location);
+        }
+        return { forecast: currentForecast, revision: previousRevision, location };
       }
 
       const now = new Date();
@@ -315,6 +323,11 @@ export async function listAllForecastRevisions(): Promise<ForecastRevision[]> {
 /** Every forecast, for the verification job. */
 export async function listAllForecasts(): Promise<Forecast[]> {
   return forecastDatabase.forecasts.toArray();
+}
+
+/** Every location, for legacy revision target fallback in the verification job. */
+export async function listAllForecastLocations(): Promise<ForecastLocation[]> {
+  return forecastDatabase.locations.toArray();
 }
 
 export async function getObservedDay(

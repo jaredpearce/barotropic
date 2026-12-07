@@ -26,9 +26,11 @@ A local calendar day is the half-open interval
 
 - The time zone comes from the NWS `/points` response and is stored on the
   forecast revision's `target.timeZone`.
-- If the time zone is unavailable, fall back to the browser's resolved IANA time
-  zone and mark the result with `timeZoneSource: 'fallback'`.
-- If neither is available, the day is unverifiable.
+- Revisions saved before targets were captured fall back to the current forecast
+  location's stored `timeZone` and `stationId`. This legacy fallback never
+  changes the stored revision.
+- If neither the revision nor the location provides a valid IANA time zone, the
+  day is `unverifiable`; the browser's own time zone is never substituted.
 - Daylight-saving days are handled by the time-zone conversion, so a day may be
   23, 24, or 25 hours long.
 
@@ -104,7 +106,6 @@ function observedDay(observations, date, timeZone) {
     stationId,
     date,
     timeZone,
-    timeZoneSource,
     coverage: {
       temperatureHours,
       windHours,
@@ -134,11 +135,14 @@ function observedDay(observations, date, timeZone) {
 ## 4. Precip occurrence
 
 `precipOccurred` is `true` when an eligible NWS precipitation accumulation is
-greater than zero during the local day. Prefer `precipitationLastHour`; when it
-is missing, fall back to the smallest available accumulation
-(`precipitationLast3Hours`, then `precipitationLast6Hours`). Coarse accumulations
-are attributed to the observation's local hour, which can slightly blur the
-day boundary; this is a deliberate KISS trade-off.
+greater than zero during the local day. Each accumulation carries its own
+`qualityControl` flag. Prefer `precipitationLastHour` only when it has a numeric
+value **and its own flag is `V`**; otherwise fall back to the smallest available
+eligible accumulation (`precipitationLast3Hours`, then
+`precipitationLast6Hours`). A flagged or unflagged finer value is skipped rather
+than borrowing a coarser accumulation's `V` flag. Coarse accumulations are
+attributed to the observation's local hour, which can slightly blur the day
+boundary; this is a deliberate KISS trade-off.
 
 The observed probability used for verification is:
 
@@ -181,6 +185,9 @@ counts on Track Record.
 - Use the nearest NWS observation station returned by `/points`
   (`observationStations.features[0]`), captured as `target.stationId` on the
   forecast revision.
+- For revisions saved before targets were captured, fall back to the current
+  forecast location's stored `stationId`; if no station can be resolved, mark the
+  revision unverifiable.
 - Never mix readings from multiple stations for one day.
 - If the stored station has no data, mark the day missing; do not silently switch
   stations for a historical forecast.

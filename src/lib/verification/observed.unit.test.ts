@@ -37,7 +37,7 @@ function dayTimestamps(date: string, timeZone: string, count: number): string[] 
 
 function aggregate(
   observations: NormalizedObservation[],
-  options: { date?: string; timeZone?: string; timeZoneSource?: 'provider' | 'fallback' } = {},
+  options: { date?: string; timeZone?: string } = {},
 ) {
   const date = options.date ?? '2026-06-15';
   const timeZone = options.timeZone ?? 'America/Denver';
@@ -45,7 +45,6 @@ function aggregate(
     stationId: 'KDEN',
     date,
     timeZone,
-    timeZoneSource: options.timeZoneSource ?? 'provider',
     observations,
     observationsRetrievedAt: RETRIEVED_AT,
     fetchedAt: new Date(RETRIEVED_AT),
@@ -61,7 +60,7 @@ describe('aggregateObservedDay', () => {
         windSpeedMps: 2 + index,
         windSpeedQualityControl: 'V',
         precipitationLastHourMm: index % 2 === 0 ? 0.5 : 0,
-        precipitationQualityControl: 'V',
+        precipitationLastHourQualityControl: 'V',
       }),
     );
 
@@ -178,7 +177,9 @@ describe('aggregateObservedDay', () => {
         precipitationLastHourMm: index >= 16 ? 0 : null,
         precipitationLast3HoursMm: index < 8 ? 3 : null,
         precipitationLast6HoursMm: index >= 8 && index < 16 ? 4 : null,
-        precipitationQualityControl: 'V',
+        precipitationLastHourQualityControl: 'V',
+        precipitationLast3HoursQualityControl: 'V',
+        precipitationLast6HoursQualityControl: 'V',
       }),
     );
 
@@ -194,7 +195,7 @@ describe('aggregateObservedDay', () => {
         temperatureC: 20,
         temperatureQualityControl: 'V',
         precipitationLastHourMm: 0,
-        precipitationQualityControl: 'V',
+        precipitationLastHourQualityControl: 'V',
       }),
     );
 
@@ -208,7 +209,7 @@ describe('aggregateObservedDay', () => {
         temperatureC: 20,
         temperatureQualityControl: 'V',
         precipitationLastHourMm: 5,
-        precipitationQualityControl: 'S',
+        precipitationLastHourQualityControl: 'S',
       }),
     );
 
@@ -220,8 +221,38 @@ describe('aggregateObservedDay', () => {
     expect(record.status).toBe('verified');
   });
 
-  it('records the time-zone source', () => {
-    const record = aggregate([], { timeZoneSource: 'fallback' });
-    expect(record.timeZoneSource).toBe('fallback');
+  it('uses a coarser accumulation when the finer value has no QC flag', () => {
+    const observations = dayTimestamps('2026-06-15', 'America/Denver', 24).map((timestamp) =>
+      obs(timestamp, {
+        temperatureC: 20,
+        temperatureQualityControl: 'V',
+        precipitationLastHourMm: 5,
+        precipitationLast3HoursMm: 2,
+        precipitationLast3HoursQualityControl: 'V',
+      }),
+    );
+
+    const record = aggregate(observations);
+
+    expect(record.coverage.precipitationHours).toBe(24);
+    expect(record.precipOccurred).toBe(true);
+  });
+
+  it('uses a coarser accumulation when the finer value is flagged', () => {
+    const observations = dayTimestamps('2026-06-15', 'America/Denver', 24).map((timestamp) =>
+      obs(timestamp, {
+        temperatureC: 20,
+        temperatureQualityControl: 'V',
+        precipitationLastHourMm: 5,
+        precipitationLastHourQualityControl: 'S',
+        precipitationLast6HoursMm: 2,
+        precipitationLast6HoursQualityControl: 'V',
+      }),
+    );
+
+    const record = aggregate(observations);
+
+    expect(record.coverage.precipitationHours).toBe(24);
+    expect(record.precipOccurred).toBe(true);
   });
 });

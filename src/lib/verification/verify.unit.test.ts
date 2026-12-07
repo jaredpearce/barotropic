@@ -50,7 +50,6 @@ function observedDay(overrides: Partial<ObservedDayRecord> = {}): ObservedDayRec
     stationId: 'KDEN',
     date: '2026-06-15',
     timeZone: 'America/Denver',
-    timeZoneSource: 'provider',
     status: 'verified',
     highC: 28,
     lowC: 10,

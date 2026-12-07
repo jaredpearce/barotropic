@@ -251,6 +251,38 @@ describe('forecast workspace database', () => {
     expect(await getForecastRevisionHistory(first.forecast.id)).toHaveLength(1);
   });
 
+  it('persists a late target on the location without creating a revision', async () => {
+    const first = await saveForecastRevision({
+      locationName: 'Boston',
+      validStart: '2026-11-03T12:00',
+      values: values({ high: '25' }),
+      reasoning: 'Saved before guidance.',
+    });
+
+    const second = await saveForecastRevision({
+      forecastId: first.forecast.id,
+      locationName: 'Boston',
+      validStart: '2026-11-03T12:00',
+      values: values({ high: '25' }),
+      reasoning: 'Saved before guidance.',
+      target: {
+        latitude: 42.3601,
+        longitude: -71.0589,
+        stationId: 'KBOS',
+        timeZone: 'America/New_York',
+      },
+    });
+
+    expect(second.revision.id).toBe(first.revision.id);
+    expect(second.location?.stationId).toBe('KBOS');
+    expect(second.location?.timeZone).toBe('America/New_York');
+
+    const stored = await getForecastSnapshot(first.forecast.id);
+    expect(stored?.location?.stationId).toBe('KBOS');
+    expect(stored?.location?.timeZone).toBe('America/New_York');
+    expect(stored?.revision.target).toBeUndefined();
+  });
+
   it('lists every revision across forecasts', async () => {
     const a = await saveForecastRevision({
       locationName: 'Boston',
@@ -280,7 +312,6 @@ describe('forecast workspace database', () => {
       stationId: 'KDEN',
       date: '2026-11-01',
       timeZone: 'America/Denver',
-      timeZoneSource: 'provider',
       status: 'verified',
       highC: 20,
       lowC: 3,

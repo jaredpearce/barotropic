@@ -15,7 +15,6 @@ export interface AggregateObservedDayInput {
   /** YYYY-MM-DD in the target time zone. */
   date: string;
   timeZone: string;
-  timeZoneSource: 'provider' | 'fallback';
   observations: readonly NormalizedObservation[];
   observationsRetrievedAt: string;
   fetchedAt?: Date;
@@ -55,19 +54,35 @@ function countLocalHours(observations: readonly NormalizedObservation[], timeZon
   return hours.size;
 }
 
+/**
+ * Prefer the finest accumulation that has both a numeric value and its own
+ * quality-control flag set to `V`. A flagged 1-hour value must not borrow the
+ * QC flag from a coarser accumulation, and vice versa.
+ */
 function precipitationMm(observation: NormalizedObservation): number | null {
-  for (const value of [
-    observation.precipitationLastHourMm,
-    observation.precipitationLast3HoursMm,
-    observation.precipitationLast6HoursMm,
-  ]) {
-    if (isFiniteNumber(value)) return value;
+  if (
+    observation.precipitationLastHourQualityControl === 'V' &&
+    isFiniteNumber(observation.precipitationLastHourMm)
+  ) {
+    return observation.precipitationLastHourMm;
+  }
+  if (
+    observation.precipitationLast3HoursQualityControl === 'V' &&
+    isFiniteNumber(observation.precipitationLast3HoursMm)
+  ) {
+    return observation.precipitationLast3HoursMm;
+  }
+  if (
+    observation.precipitationLast6HoursQualityControl === 'V' &&
+    isFiniteNumber(observation.precipitationLast6HoursMm)
+  ) {
+    return observation.precipitationLast6HoursMm;
   }
   return null;
 }
 
 function hasValidPrecipitation(observation: NormalizedObservation): boolean {
-  return observation.precipitationQualityControl === 'V' && precipitationMm(observation) !== null;
+  return precipitationMm(observation) !== null;
 }
 
 /**
@@ -77,7 +92,7 @@ function hasValidPrecipitation(observation: NormalizedObservation): boolean {
  *   its coverage threshold.
  */
 export function aggregateObservedDay(input: AggregateObservedDayInput): ObservedDayRecord {
-  const { stationId, date, timeZone, timeZoneSource, observations } = input;
+  const { stationId, date, timeZone, observations } = input;
   const { startMs, endMs, hours } = localDayBounds(date, timeZone);
   const requiredHours = Math.ceil(0.75 * hours);
 
@@ -119,7 +134,6 @@ export function aggregateObservedDay(input: AggregateObservedDayInput): Observed
     stationId,
     date,
     timeZone,
-    timeZoneSource,
     status,
     highC: temperatureCovered
       ? Math.max(...temperatures.map((observation) => observation.temperatureC as number))

@@ -148,7 +148,9 @@ function buildErrorSeries(
     const points = [...byDate.entries()]
       .map(([date, entry]) => {
         entry.revisions.forEach((id) => revisions.add(id));
-        return { timestamp: Date.parse(`${date}T00:00:00Z`), value: entry.total / entry.count };
+        // The axis is a date index, not a wall-clock time. Anchor at noon UTC
+        // so the date is stable when formatted in UTC.
+        return { timestamp: Date.parse(`${date}T12:00:00Z`), value: entry.total / entry.count };
       })
       .sort((left, right) => left.timestamp - right.timestamp)
       .map((point) => ({
@@ -351,10 +353,12 @@ export default function TrackRecord({ width }: TrackRecordProps) {
             </div>
             <SeriesChart
               ariaLabel={`${errorVariable.label} signed error`}
+              dateOnly
               emptyMessage="No verified samples for this variable."
               formatValue={(value) => errorVariable.format(value, unitSystem)}
               series={errorSeries}
               showZeroLine
+              timeZone="UTC"
               unitLabel={errorVariable.unitLabel(unitSystem)}
               width={width}
             />

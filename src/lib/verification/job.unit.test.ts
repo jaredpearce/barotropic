@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   forecastDatabase,
   type Forecast,
+  type ForecastLocation,
   type ForecastRevision,
 } from '@/lib/forecast-workspace/db';
 import type { NormalizedObservation } from '@/lib/schemas/normalized';
@@ -38,6 +39,19 @@ function forecast(overrides: Partial<Forecast> = {}): Forecast {
   };
 }
 
+function location(overrides: Partial<ForecastLocation> = {}): ForecastLocation {
+  return {
+    id: 'l1',
+    name: 'Denver',
+    latitude: 39.7392,
+    longitude: -104.9903,
+    stationId: 'KDEN',
+    timeZone: 'America/Denver',
+    createdAt: CREATED_AT,
+    ...overrides,
+  };
+}
+
 function revision(overrides: Partial<ForecastRevision> = {}): ForecastRevision {
   return {
     id: 'r1',
@@ -67,9 +81,10 @@ function revision(overrides: Partial<ForecastRevision> = {}): ForecastRevision {
   };
 }
 
-async function seed(fc: Forecast, rev: ForecastRevision) {
+async function seed(fc: Forecast, rev: ForecastRevision, loc?: ForecastLocation) {
   await forecastDatabase.forecasts.put(fc);
   await forecastDatabase.revisions.put(rev);
+  if (loc) await forecastDatabase.locations.put(loc);
 }
 
 function dayObservations(date: string, timeZone: string, count = 24): NormalizedObservation[] {
@@ -93,7 +108,7 @@ function dayObservations(date: string, timeZone: string, count = 24): Normalized
       temperatureQualityControl: 'V',
       windSpeedQualityControl: 'V',
       precipitationLastHourMm: index % 2,
-      precipitationQualityControl: 'V',
+      precipitationLastHourQualityControl: 'V',
     };
   });
 }
@@ -218,6 +233,40 @@ describe('runVerification', () => {
     expect(result.counts.pending).toBe(1);
     expect(result.pastForecasts[0].status).toBe('pending');
     expect(loadObservations).not.toHaveBeenCalled();
+  });
+
+  it('falls back to the current location target for legacy revisions', async () => {
+    await seed(forecast(), revision({ target: undefined }), location());
+    const loadObservations = vi.fn(async () => dayObservations('2026-06-15', 'America/Denver'));
+
+    const result = await runVerification({
+      now: new Date('2026-06-20T00:00:00Z'),
+      loadObservations,
+    });
+
+    expect(result.counts.verified).toBe(1);
+    expect(result.pastForecasts[0]).toMatchObject({
+      status: 'verified',
+      timeZone: 'America/Denver',
+    });
+    expect(loadObservations).toHaveBeenCalledWith('KDEN', '2026-06-15', 'America/Denver');
+  });
+
+  it('fills missing target fields from the current location', async () => {
+    await seed(
+      forecast(),
+      revision({ target: { stationId: 'KDEN' } }),
+      location({ stationId: undefined, timeZone: 'America/Denver' }),
+    );
+    const loadObservations = vi.fn(async () => dayObservations('2026-06-15', 'America/Denver'));
+
+    const result = await runVerification({
+      now: new Date('2026-06-20T00:00:00Z'),
+      loadObservations,
+    });
+
+    expect(result.counts.verified).toBe(1);
+    expect(loadObservations).toHaveBeenCalledWith('KDEN', '2026-06-15', 'America/Denver');
   });
 
   it('excludes revisions created after the local day began', async () => {
