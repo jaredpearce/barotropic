@@ -536,7 +536,7 @@ interface SeriesChartProps {
 ```
 
 3. Implementation:
-   - `ParentSize` when `width` is omitted; fixed `width` in tests.
+   - `useParentSize` when `width` is omitted; fixed `width` in tests.
    - `scaleTime` x-domain from all points with one-hour padding.
    - `scaleLinear` y-domain with padding; fixed `[0, 100]` for precipitation
      probability.
@@ -735,7 +735,7 @@ on mobile and desktop.
 
 - Keep `fake-indexeddb/auto`.
 - Clear `observedDays` along with revisions/forecasts/locations in `beforeEach`.
-- Add a minimal `ResizeObserver` polyfill only if a component uses `ParentSize`
+- Add a minimal `ResizeObserver` polyfill only if a component uses `useParentSize`
   without a fixed width; prefer passing `width` in tests.
 - Extend MSW handlers with NWS point hourly, observations, and Open-Meteo
   multi-model fixtures.

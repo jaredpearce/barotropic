@@ -4,7 +4,7 @@ import { AxisBottom, AxisLeft } from '@visx/axis';
 import { curveMonotoneX } from '@visx/curve';
 import { GridRows } from '@visx/grid';
 import { Group } from '@visx/group';
-import { ParentSize } from '@visx/responsive';
+import { useParentSize } from '@visx/responsive';
 import { scaleLinear, scaleTime } from '@visx/scale';
 import { Line, LinePath } from '@visx/shape';
 import { hasChartData, splitSegments, type ChartSeries } from '@/lib/charts/series';
@@ -13,7 +13,7 @@ import SeriesLegend from './SeriesLegend';
 export interface SeriesChartProps {
   series: ChartSeries[];
   height?: number;
-  /** Pass in tests to avoid ResizeObserver; otherwise measured with ParentSize. */
+  /** Pass in tests to avoid ResizeObserver; otherwise measured with useParentSize. */
   width?: number;
   unitLabel: string;
   formatValue: (value: number) => string;
@@ -34,6 +34,8 @@ const DEFAULT_HEIGHT = 260;
 const HOUR_MS = 3_600_000;
 const AXIS_COLOR = 'rgba(148, 163, 184, 0.5)';
 const LABEL_COLOR = '#94a3b8';
+/** Only the width matters here; ignore the wrapper's content-driven height. */
+const MEASURE_DIMENSIONS: Array<'height' | 'top' | 'left'> = ['height', 'top', 'left'];
 
 function paddedDomain(values: number[], showZeroLine: boolean): [number, number] {
   if (values.length === 0) return [0, 1];
@@ -202,7 +204,7 @@ function ChartFrame({
  *
  * Renders axes, an optional zero baseline, one line per contiguous non-null
  * segment, an accessible legend, and a `<details>` data table. When `width` is
- * omitted it measures its container with `ParentSize`.
+ * omitted it measures its container with `useParentSize`.
  */
 export default function SeriesChart(props: SeriesChartProps) {
   const { series, width, height = DEFAULT_HEIGHT, emptyMessage } = props;
@@ -226,13 +228,23 @@ export default function SeriesChart(props: SeriesChartProps) {
     return <ChartFrame {...props} height={height} width={width} />;
   }
 
+  return <ResponsiveChart {...props} height={height} />;
+}
+
+/**
+ * Measures the wrapper and renders the normal (unclipped) chart inside it.
+ *
+ * visx's `ParentSize` wraps its children in an absolutely positioned,
+ * `overflow: hidden` box sized by a `height: 100%` parent. In a normal
+ * auto-height container that box collapses to zero height and clips the chart,
+ * so measure the wrapper directly instead.
+ */
+function ResponsiveChart({ height, ...props }: SeriesChartProps & { height: number }) {
+  const { parentRef, width } = useParentSize({ ignoreDimensions: MEASURE_DIMENSIONS });
+
   return (
-    <div className="series-chart-responsive">
-      <ParentSize>
-        {({ width: measuredWidth }) =>
-          measuredWidth > 0 ? <ChartFrame {...props} height={height} width={measuredWidth} /> : null
-        }
-      </ParentSize>
+    <div className="series-chart-responsive" ref={parentRef}>
+      {width > 0 ? <ChartFrame {...props} height={height} width={width} /> : null}
     </div>
   );
 }
