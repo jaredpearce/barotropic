@@ -19,6 +19,7 @@ describe('Open-Meteo forecast route', () => {
         time: ['2026-10-12T12:00'],
         temperature_2m: [22],
         relative_humidity_2m: [55],
+        precipitation: [1.25],
         precipitation_probability: [20],
         weather_code: [2],
         wind_speed_10m: [4],
@@ -42,6 +43,7 @@ describe('Open-Meteo forecast route', () => {
     const endpoint = vi.mocked(fetchFromOpenMeteo).mock.calls[0][0];
     expect(endpoint).toContain('latitude=47.6062');
     expect(endpoint).toContain('longitude=-122.3321');
+    expect(endpoint).toContain('precipitation');
     expect(endpoint).toContain('is_day');
   });
 
@@ -68,6 +70,7 @@ describe('Open-Meteo forecast route', () => {
         time: ['2026-10-12T12:00'],
         temperature_2m: [22],
         relative_humidity_2m: [55],
+        precipitation: [2.5],
         precipitation_probability: [20],
         weather_code: [2],
         wind_speed_10m: [4],
@@ -100,6 +103,7 @@ describe('Open-Meteo forecast route', () => {
       timestamp: '2026-10-12T12:00',
       temperatureC: 22,
       humidityPercent: 55,
+      precipitationMm: 2.5,
       windSpeedMps: 4,
       isDaytime: false,
       runTime: null,
@@ -121,6 +125,7 @@ describe('Open-Meteo forecast route', () => {
         time: ['2026-10-12T12:00'],
         temperature_2m: [22],
         relative_humidity_2m: [55],
+        precipitation: [1],
         precipitation_probability: [20],
         weather_code: [2],
         wind_speed_10m: [4],

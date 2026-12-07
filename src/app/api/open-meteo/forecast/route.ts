@@ -124,6 +124,7 @@ export async function GET(request: Request) {
             runTime: null,
             temperatureC: forecast.hourly?.temperature_2m[index] ?? null,
             humidityPercent: forecast.hourly?.relative_humidity_2m[index] ?? null,
+            precipitationMm: forecast.hourly?.precipitation[index] ?? null,
             precipitationProbabilityPercent:
               forecast.hourly?.precipitation_probability[index] ?? null,
             weatherCode: forecast.hourly?.weather_code[index] ?? null,

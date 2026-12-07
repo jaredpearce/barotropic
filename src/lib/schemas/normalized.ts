@@ -20,6 +20,7 @@ export const NormalizedWeatherRecordSchema = z
     humidityPercent: z.number().min(0).max(100).nullable().optional(),
     windSpeedMps: z.number().nullable().optional(),
     windDirectionDegrees: z.number().min(0).max(360).nullable().optional(),
+    precipitationMm: z.number().nullable().optional(),
     precipitationProbabilityPercent: z.number().min(0).max(100).nullable().optional(),
     weatherCode: z.number().nullable().optional(),
     condition: z.string().nullable().optional(),
