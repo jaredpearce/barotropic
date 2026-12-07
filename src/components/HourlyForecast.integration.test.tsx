@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { renderWithProviders } from '../../tests/utils/render';
@@ -26,9 +26,22 @@ function forecastRecord(
   };
 }
 
-function forecastResponse(hours: NormalizedWeatherRecord[], utcOffsetSeconds = 0) {
+function forecastResponse(
+  hours: NormalizedWeatherRecord[],
+  utcOffsetSeconds = 0,
+  hrrrHours?: NormalizedWeatherRecord[],
+) {
   return Response.json({
-    models: { gfs: { hourly: hours, utcOffsetSeconds } },
+    models: {
+      gfs: {
+        hourly: hours,
+        utcOffsetSeconds,
+        retrievedAt: '2026-11-03T12:00:00Z',
+        timezone: 'UTC',
+      },
+      ...(hrrrHours ? { hrrr: { hourly: hrrrHours, utcOffsetSeconds } } : {}),
+    },
+    modelErrors: hrrrHours ? {} : { hrrr: 'HRRR unavailable.' },
   });
 }
 
@@ -54,14 +67,49 @@ describe('HourlyForecast integration', () => {
         name: '9:00 AM forecast 68° rain',
       }),
     ).toBeInTheDocument();
-    expect(screen.getByText('35%')).toBeInTheDocument();
+    expect(
+      within(screen.getByRole('region', { name: 'Hourly forecast · 24h local' })).getByText('35%'),
+    ).toBeInTheDocument();
     expect(screen.getByText('10 kt')).toBeInTheDocument();
 
     const requestedUrl = new URL(fetchMock.mock.calls[0][0] as URL);
     expect(requestedUrl.pathname).toBe('/api/open-meteo/forecast');
     expect(requestedUrl.searchParams.get('lat')).toBe('35.7915');
     expect(requestedUrl.searchParams.get('lon')).toBe('-78.7811');
-    expect(requestedUrl.searchParams.get('models')).toBe('gfs');
+    expect(requestedUrl.searchParams.get('models')).toBe('gfs,hrrr');
+    expect(screen.getByText('Unavailable')).toBeInTheDocument();
+  });
+
+  it('Use Case: shows live 24-hour QPF and peak precipitation probability for each model', async () => {
+    const makeDay = (hourlyPrecipitationMm: (index: number) => number) =>
+      Array.from({ length: 24 }, (_, index) => {
+        const timestamp = new Date(Date.parse('2026-11-03T09:00:00Z') + index * 60 * 60 * 1000)
+          .toISOString()
+          .slice(0, 16);
+        return forecastRecord(timestamp, {
+          precipitationMm: hourlyPrecipitationMm(index),
+          precipitationProbabilityPercent: index === 12 ? 40 : 20,
+        });
+      });
+    const gfsHours = makeDay(() => 1);
+    const hrrrHours = makeDay((index) => (index < 6 ? 2 : 0)).map((hour, index) =>
+      forecastRecord(hour.timestamp, {
+        ...hour,
+        precipitationProbabilityPercent: index === 5 ? 70 : 25,
+      }),
+    );
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(forecastResponse(gfsHours, 0, hrrrHours)));
+
+    renderWithProviders(
+      <HourlyForecast latitude={POINT.latitude} longitude={POINT.longitude} now={NOW} />,
+    );
+
+    const guidance = await screen.findByRole('list', { name: 'Model guidance' });
+    expect(within(guidance).getByText('0.94 in')).toBeInTheDocument();
+    expect(within(guidance).getByText('0.47 in')).toBeInTheDocument();
+    expect(within(guidance).getByText('40%')).toBeInTheDocument();
+    expect(within(guidance).getByText('70%')).toBeInTheDocument();
+    expect(within(guidance).getByText('12:00 PM UTC')).toBeInTheDocument();
   });
 
   it('Use Case: updates the 24-hour forecast to metric when selected', async () => {
@@ -189,10 +237,13 @@ describe('HourlyForecast integration', () => {
       <HourlyForecast latitude={POINT.latitude} longitude={POINT.longitude} now={NOW} />,
     );
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(
+    const hourlyForecast = screen.getByRole('region', {
+      name: 'Hourly forecast · 24h local',
+    });
+    expect(await within(hourlyForecast).findByRole('alert')).toHaveTextContent(
       'Unable to load the hourly forecast',
     );
-    await user.click(screen.getByRole('button', { name: 'Try again' }));
+    await user.click(within(hourlyForecast).getByRole('button', { name: 'Try again' }));
 
     expect(
       await screen.findByRole('listitem', {

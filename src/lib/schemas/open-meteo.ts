@@ -7,6 +7,7 @@ export const OpenMeteoHourlySchema = z
     time: z.array(z.string()).default([]),
     temperature_2m: NullableNumberArray.default([]),
     relative_humidity_2m: NullableNumberArray.default([]),
+    precipitation: NullableNumberArray.default([]),
     precipitation_probability: NullableNumberArray.default([]),
     weather_code: NullableNumberArray.default([]),
     wind_speed_10m: NullableNumberArray.default([]),

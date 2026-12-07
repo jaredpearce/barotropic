@@ -46,6 +46,7 @@ export function buildOpenMeteoForecastQuery(
     hourly: [
       'temperature_2m',
       'relative_humidity_2m',
+      'precipitation',
       'precipitation_probability',
       'weather_code',
       'wind_speed_10m',
