@@ -224,6 +224,9 @@ Panels derive their `LIVE`/`STALE` indicator from `retrievedAt` (transport time)
 
 The Compare and Track Record screens share a persisted metric/imperial preference stored under `barotropic.unit-system` in `localStorage`. It defaults to imperial (°F, mph) and toggles to metric (°C, m/s), and the choice is shared across screens and tabs. Storage and verification math always use canonical units (Celsius, meters per second, millimeters); imperial formatting is display-only.
 
+## Share Card
+
+The forecast editor can generate a share URL (/share?d=...) that encodes the forecast payload (location, valid time, values, reasoning, issued metadata) directly in the URL. The share page is server-rendered and reconstructs the forecast from URL data only (no backend/database/IndexedDB read). It includes a meteorological/plain-language toggle, an "Unofficial" label, and visible NWS/NHC source links. For correct social/OG unfurl images on deployed environments, set NEXT_PUBLIC_SITE_URL to the public site origin so metadata image URLs are absolute.
 ## Verification Rules
 
 Observed high/low, per-variable and per-accumulation quality-control eligibility, legacy target fallback, missing-data handling, DST behavior, and the verification lag are defined in [docs/verification-rules.md](./docs/verification-rules.md), which is the canonical reference for the Track Record screen.
