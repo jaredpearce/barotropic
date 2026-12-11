@@ -24,6 +24,20 @@ export const IEM_RADAR_TILE_URL =
 export const RADAR_ATTRIBUTION =
   '<a href="https://mesonet.agron.iastate.edu/ogc/" target="_blank" rel="noopener noreferrer">Iowa Environmental Mesonet</a>';
 
+/**
+ * Satellite imagery tiles from Esri's World Imagery service.
+ *
+ * The overlay is opt-in because imagery is opaque and replaces the vector
+ * basemap beneath it. Note the template order: ArcGIS serves `{z}/{y}/{x}`,
+ * unlike MapLibre's usual `{z}/{x}/{y}`.
+ */
+export const ESRI_WORLD_IMAGERY_TILE_URL =
+  'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
+
+/** Attribution for the satellite raster, shown by MapLibre's attribution control. */
+export const SATELLITE_ATTRIBUTION =
+  'Imagery © <a href="https://www.esri.com" target="_blank" rel="noopener noreferrer">Esri</a>, Maxar, Earthstar Geographics, and the GIS User Community';
+
 /** Attribution shown in the compact attribution control. */
 export const MAP_ATTRIBUTION =
   '© <a href="https://openfreemap.org" target="_blank" rel="noopener noreferrer">OpenFreeMap</a> · Data from OpenStreetMap';
@@ -77,6 +91,12 @@ export function resolveRadarTileUrl(override?: string | null): string {
   return trimmed ? trimmed : IEM_RADAR_TILE_URL;
 }
 
+/** Resolve the satellite tile template, preferring an explicit override when set. */
+export function resolveSatelliteTileUrl(override?: string | null): string {
+  const trimmed = override?.trim();
+  return trimmed ? trimmed : ESRI_WORLD_IMAGERY_TILE_URL;
+}
+
 /** Style URL used by the map, with an optional deployment override. */
 export const MAP_STYLE_URL = resolveMapStyleUrl(process.env.NEXT_PUBLIC_MAP_STYLE_URL);
 /** Light basemap style, with an optional deployment override. */
@@ -87,6 +107,11 @@ export const MAP_LIGHT_STYLE_URL = resolveMapStyleUrl(
 
 /** Radar tile template used by the map, with an optional deployment override. */
 export const MAP_RADAR_TILE_URL = resolveRadarTileUrl(process.env.NEXT_PUBLIC_RADAR_TILE_URL);
+
+/** Satellite tile template used by the map, with an optional deployment override. */
+export const MAP_SATELLITE_TILE_URL = resolveSatelliteTileUrl(
+  process.env.NEXT_PUBLIC_SATELLITE_TILE_URL,
+);
 
 /** Convert domain coordinates into MapLibre's longitude-first order. */
 export function toMapCenter({ latitude, longitude }: MapCoordinates): MapCenter {

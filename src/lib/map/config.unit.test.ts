@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import {
+  ESRI_WORLD_IMAGERY_TILE_URL,
   MAP_DEFAULT_ZOOM,
   OPENFREEMAP_LIGHT_STYLE_URL,
   MAP_MAX_ZOOM,
   MAP_MIN_ZOOM,
   OPENFREEMAP_DARK_STYLE_URL,
   resolveMapStyleUrl,
+  resolveSatelliteTileUrl,
   toMapCenter,
 } from './config';
 
@@ -25,6 +27,21 @@ describe('resolveMapStyleUrl', () => {
 
   it('Use Case: resolves the light basemap when the light theme is selected', () => {
     expect(resolveMapStyleUrl(undefined, 'light')).toBe(OPENFREEMAP_LIGHT_STYLE_URL);
+  });
+});
+
+describe('resolveSatelliteTileUrl', () => {
+  it('Use Case: falls back to Esri World Imagery when no override is set', () => {
+    expect(resolveSatelliteTileUrl()).toBe(ESRI_WORLD_IMAGERY_TILE_URL);
+    expect(resolveSatelliteTileUrl('')).toBe(ESRI_WORLD_IMAGERY_TILE_URL);
+    expect(resolveSatelliteTileUrl('   ')).toBe(ESRI_WORLD_IMAGERY_TILE_URL);
+    expect(resolveSatelliteTileUrl(null)).toBe(ESRI_WORLD_IMAGERY_TILE_URL);
+  });
+
+  it('Use Case: honors and trims an explicit satellite tile override', () => {
+    expect(resolveSatelliteTileUrl('  https://example.com/{z}/{x}/{y}.png  ')).toBe(
+      'https://example.com/{z}/{x}/{y}.png',
+    );
   });
 });
 

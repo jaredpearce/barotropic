@@ -5,16 +5,20 @@ import type { AlertCardData } from '@/lib/alerts';
 import { DeskMap } from './DeskMap';
 import { useTheme } from '@/lib/hooks/use-theme';
 import {
+  ESRI_WORLD_IMAGERY_TILE_URL,
   MAP_DEFAULT_ZOOM,
   MAP_LIGHT_STYLE_URL,
   MAP_MAX_ZOOM,
   MAP_MIN_ZOOM,
   OPENFREEMAP_DARK_STYLE_URL,
+  SATELLITE_ATTRIBUTION,
 } from '@/lib/map/config';
 import {
   MAP_ALERT_FILL_LAYER_ID,
   MAP_ALERT_LINE_LAYER_ID,
   MAP_ALERT_SOURCE_ID,
+  MAP_SATELLITE_LAYER_ID,
+  MAP_SATELLITE_SOURCE_ID,
   MAP_STATION_LAYER_ID,
   MAP_STATION_SOURCE_ID,
 } from '@/lib/map/overlays';
@@ -29,7 +33,14 @@ const mocks = vi.hoisted(() => {
     readonly options: Record<string, unknown>;
     readonly handlers = new Map<string, Handler[]>();
     readonly controls: Array<{ control: unknown; position?: string }> = [];
-    readonly sources = new Map<string, { data: unknown; setData: ReturnType<typeof vi.fn> }>();
+    readonly sources = new Map<
+      string,
+      {
+        data: unknown;
+        specification: Record<string, unknown>;
+        setData: ReturnType<typeof vi.fn>;
+      }
+    >();
     readonly layers = new Map<string, Record<string, unknown>>();
     readonly canvas = document.createElement('canvas');
     center: { lng: number; lat: number };
@@ -73,9 +84,10 @@ const mocks = vi.hoisted(() => {
       return this;
     }
 
-    addSource(id: string, specification: { data?: unknown }) {
+    addSource(id: string, specification: Record<string, unknown>) {
       const source = {
         data: specification.data,
+        specification,
         setData: vi.fn((data: unknown) => {
           source.data = data;
         }),
@@ -95,6 +107,14 @@ const mocks = vi.hoisted(() => {
 
     getLayer(id: string) {
       return this.layers.get(id);
+    }
+
+    setLayoutProperty(id: string, property: string, value: unknown) {
+      const layer = this.layers.get(id);
+      if (!layer) return this;
+      const layout = (layer.layout as Record<string, unknown> | undefined) ?? {};
+      this.layers.set(id, { ...layer, layout: { ...layout, [property]: value } });
+      return this;
     }
 
     getCenter() {
@@ -292,6 +312,53 @@ describe('DeskMap integration', () => {
       'data-status',
       'ready',
     );
+  });
+
+  it('Use Case: adds an off-by-default satellite overlay beneath the weather layers', () => {
+    render(<DeskMap {...CARY} />);
+    const map = lastMap();
+
+    act(() => map.emit('load'));
+
+    expect(map.sources.get(MAP_SATELLITE_SOURCE_ID)?.specification).toMatchObject({
+      type: 'raster',
+      tiles: [ESRI_WORLD_IMAGERY_TILE_URL],
+      attribution: SATELLITE_ATTRIBUTION,
+    });
+    expect(map.layers.get(MAP_SATELLITE_LAYER_ID)).toMatchObject({
+      type: 'raster',
+      source: MAP_SATELLITE_SOURCE_ID,
+      layout: { visibility: 'none' },
+    });
+
+    const layerOrder = Array.from(map.layers.keys());
+    expect(layerOrder.indexOf(MAP_SATELLITE_LAYER_ID)).toBeLessThan(
+      layerOrder.indexOf(MAP_ALERT_FILL_LAYER_ID),
+    );
+    expect(screen.getByRole('checkbox', { name: 'Satellite' })).not.toBeChecked();
+  });
+
+  it('Use Case: toggles the satellite overlay without recreating the map', async () => {
+    const user = userEvent.setup();
+    render(<DeskMap {...CARY} />);
+    const map = lastMap();
+    act(() => map.emit('load'));
+
+    const toggle = screen.getByRole('checkbox', { name: 'Satellite' });
+    await user.click(toggle);
+
+    expect(toggle).toBeChecked();
+    expect(map.layers.get(MAP_SATELLITE_LAYER_ID)).toMatchObject({
+      layout: { visibility: 'visible' },
+    });
+
+    await user.click(toggle);
+
+    expect(toggle).not.toBeChecked();
+    expect(map.layers.get(MAP_SATELLITE_LAYER_ID)).toMatchObject({
+      layout: { visibility: 'none' },
+    });
+    expect(mocks.FakeMap.instances).toHaveLength(1);
   });
 
   it('Use Case: falls back with a retry action when construction fails', async () => {

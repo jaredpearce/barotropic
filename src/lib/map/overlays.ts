@@ -17,6 +17,8 @@ export const MAP_STATION_SOURCE_ID = 'observation-stations';
 export const MAP_STATION_LAYER_ID = 'observation-stations';
 export const MAP_RADAR_SOURCE_ID = 'base-reflectivity';
 export const MAP_RADAR_LAYER_ID = 'base-reflectivity';
+export const MAP_SATELLITE_SOURCE_ID = 'satellite-imagery';
+export const MAP_SATELLITE_LAYER_ID = 'satellite-imagery';
 
 /** Map colors mirror the CAP severity tokens used by alert cards. */
 export const ALERT_SEVERITY_COLORS: Record<AlertSeverity, string> = {

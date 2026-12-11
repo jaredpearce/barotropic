@@ -21,8 +21,10 @@ import {
   MAP_MAX_ZOOM,
   MAP_MIN_ZOOM,
   MAP_RADAR_TILE_URL,
+  MAP_SATELLITE_TILE_URL,
   MAP_STYLE_URL,
   RADAR_ATTRIBUTION,
+  SATELLITE_ATTRIBUTION,
   toMapCenter,
   type MapCoordinates,
   type MapStation,
@@ -34,6 +36,8 @@ import {
   MAP_ALERT_SOURCE_ID,
   MAP_RADAR_LAYER_ID,
   MAP_RADAR_SOURCE_ID,
+  MAP_SATELLITE_LAYER_ID,
+  MAP_SATELLITE_SOURCE_ID,
   MAP_STATION_COLOR,
   MAP_STATION_LAYER_ID,
   MAP_STATION_SOURCE_ID,
@@ -96,6 +100,7 @@ export function DeskMap({
   const labelRef = useRef(label);
   const [status, setStatus] = useState<MapStatus>('loading');
   const [attempt, setAttempt] = useState(0);
+  const [showSatellite, setShowSatellite] = useState(false);
   const [showRadar, setShowRadar] = useState(true);
   const [showAlerts, setShowAlerts] = useState(true);
   const [showStations, setShowStations] = useState(true);
@@ -216,27 +221,33 @@ export function DeskMap({
     const map = mapRef.current;
     if (!map) return;
 
-    if (map.getLayer(MAP_RADAR_LAYER_ID)) {
-      map.setLayoutProperty(MAP_RADAR_LAYER_ID, 'visibility', showRadar ? 'visible' : 'none');
+    // Satellite imagery is opaque, so it replaces the vector basemap while
+    // staying beneath the weather overlays.
+    if (!map.getSource(MAP_SATELLITE_SOURCE_ID)) {
+      map.addSource(MAP_SATELLITE_SOURCE_ID, {
+        type: 'raster',
+        tiles: [MAP_SATELLITE_TILE_URL],
+        tileSize: 256,
+        attribution: SATELLITE_ATTRIBUTION,
+        maxzoom: 19,
+      });
     }
-    if (map.getLayer(MAP_ALERT_FILL_LAYER_ID)) {
-      map.setLayoutProperty(MAP_ALERT_FILL_LAYER_ID, 'visibility', showAlerts ? 'visible' : 'none');
-    }
-    if (map.getLayer(MAP_ALERT_LINE_LAYER_ID)) {
-      map.setLayoutProperty(MAP_ALERT_LINE_LAYER_ID, 'visibility', showAlerts ? 'visible' : 'none');
-    }
-    if (map.getLayer(MAP_STATION_LAYER_ID)) {
-      map.setLayoutProperty(MAP_STATION_LAYER_ID, 'visibility', showStations ? 'visible' : 'none');
-    }
-  }, [showAlerts, showRadar, showStations, status]);
 
-  useEffect(() => {
-    if (status !== 'ready') return;
+    if (!map.getLayer(MAP_SATELLITE_LAYER_ID)) {
+      map.addLayer({
+        id: MAP_SATELLITE_LAYER_ID,
+        type: 'raster',
+        source: MAP_SATELLITE_SOURCE_ID,
+        layout: { visibility: 'none' },
+        paint: {
+          'raster-opacity': 1,
+          'raster-fade-duration': 300,
+        },
+      });
+    }
 
-    const map = mapRef.current;
-    if (!map) return;
-
-    // Base reflectivity sits beneath overlays so polygons/stations stay legible.
+    // Base reflectivity sits above satellite imagery but beneath the alert
+    // polygons and station dots so each overlay stays legible.
     if (!map.getSource(MAP_RADAR_SOURCE_ID)) {
       map.addSource(MAP_RADAR_SOURCE_ID, {
         type: 'raster',
@@ -248,18 +259,15 @@ export function DeskMap({
     }
 
     if (!map.getLayer(MAP_RADAR_LAYER_ID)) {
-      map.addLayer(
-        {
-          id: MAP_RADAR_LAYER_ID,
-          type: 'raster',
-          source: MAP_RADAR_SOURCE_ID,
-          paint: {
-            'raster-opacity': 0.6,
-            'raster-fade-duration': 300,
-          },
+      map.addLayer({
+        id: MAP_RADAR_LAYER_ID,
+        type: 'raster',
+        source: MAP_RADAR_SOURCE_ID,
+        paint: {
+          'raster-opacity': 0.6,
+          'raster-fade-duration': 300,
         },
-        MAP_ALERT_FILL_LAYER_ID,
-      );
+      });
     }
 
     const alertData = buildAlertFeatureCollection(alerts);
@@ -318,6 +326,33 @@ export function DeskMap({
     }
   }, [alerts, stations, status]);
 
+  useEffect(() => {
+    if (status !== 'ready') return;
+
+    const map = mapRef.current;
+    if (!map) return;
+
+    if (map.getLayer(MAP_SATELLITE_LAYER_ID)) {
+      map.setLayoutProperty(
+        MAP_SATELLITE_LAYER_ID,
+        'visibility',
+        showSatellite ? 'visible' : 'none',
+      );
+    }
+    if (map.getLayer(MAP_RADAR_LAYER_ID)) {
+      map.setLayoutProperty(MAP_RADAR_LAYER_ID, 'visibility', showRadar ? 'visible' : 'none');
+    }
+    if (map.getLayer(MAP_ALERT_FILL_LAYER_ID)) {
+      map.setLayoutProperty(MAP_ALERT_FILL_LAYER_ID, 'visibility', showAlerts ? 'visible' : 'none');
+    }
+    if (map.getLayer(MAP_ALERT_LINE_LAYER_ID)) {
+      map.setLayoutProperty(MAP_ALERT_LINE_LAYER_ID, 'visibility', showAlerts ? 'visible' : 'none');
+    }
+    if (map.getLayer(MAP_STATION_LAYER_ID)) {
+      map.setLayoutProperty(MAP_STATION_LAYER_ID, 'visibility', showStations ? 'visible' : 'none');
+    }
+  }, [showAlerts, showRadar, showSatellite, showStations, status]);
+
   // Only polygon alerts have a map footprint; area-based alerts stay in the sidebar.
   const polygonAlertCount = alerts.filter((alert) => alert.polygon !== null).length;
   const alertSummary =
@@ -339,7 +374,7 @@ export function DeskMap({
       <div className="desk-map-canvas" ref={containerRef} />
 
       <p className="sr-only" id={descriptionId}>
-        {`Interactive map centered on ${label}. Base reflectivity radar, ${alertSummary}, and ${stationSummary} shown. Drag to pan, use the zoom controls to change the scale, and read the attribution for basemap sources.`}
+        {`Interactive map centered on ${label}. Base reflectivity radar, ${alertSummary}, and ${stationSummary} shown, with optional satellite imagery available in the layer controls. Drag to pan, use the zoom controls to change the scale, and read the attribution for basemap sources.`}
       </p>
 
       <ul className="sr-only">
@@ -370,6 +405,14 @@ export function DeskMap({
 
       {status === 'ready' ? (
         <div aria-label="Map layers" className="desk-map-layers" role="group">
+          <label className="desk-map-layer-toggle">
+            <input
+              checked={showSatellite}
+              onChange={(event) => setShowSatellite(event.target.checked)}
+              type="checkbox"
+            />
+            Satellite
+          </label>
           <label className="desk-map-layer-toggle">
             <input
               checked={showRadar}

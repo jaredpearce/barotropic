@@ -1,5 +1,11 @@
 import { test, expect } from '@playwright/test';
 
+// 1x1 transparent PNG used to keep the satellite toggle test off the network.
+const TRANSPARENT_PIXEL = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==',
+  'base64',
+);
+
 test.beforeEach(async ({ page }) => {
   await page.route('**/api/nws/alerts/point**', (route) =>
     route.fulfill({
@@ -82,4 +88,31 @@ test('Use Case: renders the desk map with controls, marker, and attribution', as
   await expect(page.getByTestId('map-overlay-summary')).toContainText('1 station');
 
   expect(consoleErrors.filter((message) => /worker failed to load/i.test(message))).toEqual([]);
+});
+
+test('Use Case: toggles the satellite overlay on and off', async ({ page }) => {
+  let satelliteTiles = 0;
+  await page.route('**/World_Imagery/MapServer/tile/**', (route) => {
+    satelliteTiles += 1;
+    return route.fulfill({
+      status: 200,
+      contentType: 'image/png',
+      body: TRANSPARENT_PIXEL,
+    });
+  });
+
+  await page.goto('/');
+
+  const map = page.getByRole('region', { name: 'Weather map for Cary, NC' });
+  await expect(map).toHaveAttribute('data-status', 'ready', { timeout: 30_000 });
+
+  const toggle = page.getByRole('checkbox', { name: 'Satellite' });
+  await expect(toggle).not.toBeChecked();
+
+  await toggle.check();
+  await expect(toggle).toBeChecked();
+  await expect.poll(() => satelliteTiles).toBeGreaterThan(0);
+
+  await toggle.uncheck();
+  await expect(toggle).not.toBeChecked();
 });
