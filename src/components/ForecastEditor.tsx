@@ -22,6 +22,7 @@ import {
   mergeForecastValues,
   validateForecastDraft,
 } from '@/lib/forecast-workspace/fields';
+import { buildShareUrl, isSharePayloadTooLarge, sharePayloadFromDraft } from '@/lib/forecast-share/codec';
 import { locationLabel, type LocationResult } from '@/lib/location';
 
 interface ForecastEditorProps {
@@ -72,6 +73,7 @@ export default function ForecastEditor({ forecastId }: ForecastEditorProps) {
   const [loaded, setLoaded] = useState(!forecastId);
   const [locationResults, setLocationResults] = useState<LocationResult[]>([]);
   const [locationSearchState, setLocationSearchState] = useState<LocationSearchState>('idle');
+  const [shareStatus, setShareStatus] = useState('');
   const savedSignature = useRef<string | null>(null);
   const saveQueue = useRef(Promise.resolve());
   const forecastIdRef = useRef(forecastId);
@@ -318,6 +320,42 @@ export default function ForecastEditor({ forecastId }: ForecastEditorProps) {
     setLocationSearchState('idle');
   }
 
+  async function shareForecast() {
+    const validationError = validateForecastDraft(draft);
+    if (validationError) {
+      setShareStatus(validationError);
+      return;
+    }
+
+    const isSavedRevision = Boolean(snapshot) && signature === savedSignature.current;
+    const payload = sharePayloadFromDraft({
+      locationName: draft.locationName,
+      latitude: draft.latitude,
+      longitude: draft.longitude,
+      validStart: draft.validStart,
+      values: draft.values,
+      reasoning: draft.reasoning,
+      issuedAt: isSavedRevision && snapshot?.revision.createdAt ? new Date(snapshot.revision.createdAt).toISOString() : undefined,
+      revisionNumber: isSavedRevision ? snapshot?.revision.revisionNumber : undefined,
+      mode: 'met',
+    });
+    const size = isSharePayloadTooLarge(payload);
+    if (size.tooLarge) {
+      setShareStatus('Share link is too large to encode safely. Shorten reasoning or field values.');
+      return;
+    }
+
+    const url = buildShareUrl(window.location.origin, payload);
+    const draftNote = isSavedRevision ? '' : ' (unsaved draft values)';
+    try {
+      await navigator.clipboard.writeText(url);
+      setShareStatus((size.warning ? 'Share link copied (large link).' : 'Share link copied.') + draftNote);
+    } catch {
+      window.prompt('Copy share link', url);
+      setShareStatus('Copy the share link from the prompt.' + draftNote);
+    }
+  }
+
   if (loadError) {
     return (
       <main className="mx-auto max-w-5xl px-4 py-10" role="alert">
@@ -341,12 +379,22 @@ export default function ForecastEditor({ forecastId }: ForecastEditorProps) {
               Compare source guidance and record your forecast.
             </p>
           </div>
-          <Link
-            href="/forecasts"
-            className="rounded-lg border border-sky-300 px-4 py-2 text-sky-700 hover:bg-sky-50"
-          >
-            Back to forecasts
-          </Link>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => void shareForecast()}
+              className="rounded-lg bg-sky-600 px-4 py-2 text-white hover:bg-sky-700 disabled:opacity-50"
+              disabled={!locationName.trim()}
+            >
+              Share
+            </button>
+            <Link
+              href="/forecasts"
+              className="rounded-lg border border-sky-300 px-4 py-2 text-sky-700 hover:bg-sky-50"
+            >
+              Back to forecasts
+            </Link>
+          </div>
         </div>
       </header>
 
@@ -465,6 +513,7 @@ export default function ForecastEditor({ forecastId }: ForecastEditorProps) {
 
         <div aria-live="polite" className="min-h-6 text-sm text-gray-600">
           <p>{status}</p>
+          {shareStatus && <p className="mt-1 text-sky-700">{shareStatus}</p>}
           {saveError && (
             <div className="mt-2">
               <p role="alert" className="text-red-700">
@@ -511,3 +560,5 @@ export default function ForecastEditor({ forecastId }: ForecastEditorProps) {
     </div>
   );
 }
+
+

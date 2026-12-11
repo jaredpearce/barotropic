@@ -11,6 +11,7 @@ import {
   listForecastSnapshots,
   saveForecastRevision,
 } from '../lib/forecast-workspace/db';
+import { decodeSharePayload } from '../lib/forecast-share/codec';
 
 const nwsForecast = [
   {
@@ -411,5 +412,51 @@ describe('ForecastEditor integration', () => {
     const history = await getForecastRevisionHistory(saved.forecast.id);
     expect(history).toHaveLength(1);
     expect(history[0].target).toBeUndefined();
+  });
+
+  it('shares a saved revision as a reconstructable URL without revision metadata for unsaved edits', async () => {
+    const saved = await saveForecastRevision({
+      locationName: 'Boston',
+      latitude: 42.3601,
+      longitude: -71.0589,
+      validStart: '2026-11-03T12:00',
+      values: { ...emptyForecastValues(), high: '25', wind: 'SW 8 m/s' },
+      reasoning: 'Saved reasoning.',
+    });
+
+    const fetchMock = vi.fn(() => Promise.resolve(Response.json({ models: {} })));
+    vi.stubGlobal('fetch', fetchMock);
+
+    const user = userEvent.setup();
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+
+    renderWithProviders(<ForecastEditor forecastId={saved.forecast.id} />);
+
+    expect(await screen.findByDisplayValue('25')).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByText(/Saved · revision 1/)).toBeInTheDocument());
+    await user.click(screen.getByRole('button', { name: 'Share' }));
+
+    await waitFor(() => expect(writeText).toHaveBeenCalledTimes(1));
+    const url = String(writeText.mock.calls[0][0]);
+    const parsed = new URL(url);
+    expect(parsed.pathname).toBe('/share');
+    const payload = decodeSharePayload(parsed.searchParams.get('d'));
+    expect(payload?.locationName).toBe('Boston');
+    expect(payload?.values.high).toBe('25');
+    expect(payload?.reasoning).toBe('Saved reasoning.');
+    expect(payload?.revisionNumber).toBe(1);
+
+    await user.clear(screen.getByRole('spinbutton', { name: 'High' }));
+    await user.type(screen.getByRole('spinbutton', { name: 'High' }), '31');
+    expect(screen.getByText('Unsaved changes')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Share' }));
+
+    await waitFor(() => expect(writeText).toHaveBeenCalledTimes(2));
+    const draftPayload = decodeSharePayload(new URL(String(writeText.mock.calls[1][0])).searchParams.get('d'));
+    expect(draftPayload?.values.high).toBe('31');
+    expect(draftPayload?.reasoning).toBe('Saved reasoning.');
+    expect(draftPayload?.revisionNumber).toBeUndefined();
+    expect(screen.getByText(/unsaved draft values/i)).toBeInTheDocument();
   });
 });

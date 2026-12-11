@@ -28,6 +28,7 @@
 @import './components/SeriesChart.css';
 @import './components/Compare.css';
 @import './components/TrackRecord.css';
+@import './components/ShareCard.css';
 
 @tailwind base;
 @tailwind components;
@@ -63,3 +64,4 @@
     text-wrap: balance;
   }
 }
+

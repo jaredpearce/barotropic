@@ -12,7 +12,10 @@ const manrope = Manrope({
   display: 'swap',
 });
 
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL;
+
 export const metadata: Metadata = {
+  metadataBase: siteUrl ? new URL(siteUrl) : undefined,
   title: 'Barotropic - Weather Intelligence Platform',
   description:
     'Weather forecasting as a process of examining evidence, recognizing atmospheric patterns, forming hypotheses, and communicating forecasts.',
