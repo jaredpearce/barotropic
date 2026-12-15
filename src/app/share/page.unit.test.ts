@@ -1,13 +1,24 @@
 import { describe, expect, it } from 'vitest';
 import { emptyForecastValues } from '@/lib/forecast-workspace/db';
-import { SHARE_SCHEMA_VERSION, encodeSharePayload, type ShareForecastPayload } from '@/lib/forecast-share/codec';
+import {
+  SHARE_SCHEMA_VERSION,
+  encodeSharePayload,
+  type ShareForecastPayload,
+} from '@/lib/forecast-share/codec';
 import { generateMetadata } from './page';
 
 const payload: ShareForecastPayload = {
   v: SHARE_SCHEMA_VERSION,
   locationName: 'Boston, Massachusetts',
   validStart: '2026-11-03T12:00',
-  values: { ...emptyForecastValues(), high: '25', low: '14', pop: '40', wind: 'SW 8 m/s', sky: 'Partly cloudy' },
+  values: {
+    ...emptyForecastValues(),
+    high: '25',
+    low: '14',
+    pop: '40',
+    wind: 'SW 8 m/s',
+    sky: 'Partly cloudy',
+  },
   reasoning: 'Warm sector.',
   issuedAt: '2026-11-03T10:00:00.000Z',
 };

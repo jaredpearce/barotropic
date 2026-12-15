@@ -7,7 +7,10 @@ import {
   type ShareForecastPayload,
   type ShareMode,
 } from '@/lib/forecast-share/codec';
-import { formatMeteorologicalRows, formatPlainLanguageForecast } from '@/lib/forecast-share/plain-language';
+import {
+  formatMeteorologicalRows,
+  formatPlainLanguageForecast,
+} from '@/lib/forecast-share/plain-language';
 
 interface ShareCardProps {
   payload: ShareForecastPayload;
@@ -24,7 +27,11 @@ export function ShareCard({ payload }: ShareCardProps) {
   return (
     <main className="share-page">
       <article className="share-card" aria-label="Shared forecast">
-        <div className="share-unofficial-banner" role="note" aria-label="Unofficial forecast notice">
+        <div
+          className="share-unofficial-banner"
+          role="note"
+          aria-label="Unofficial forecast notice"
+        >
           <p className="share-unofficial-label">
             <span className="share-unofficial-pill">Unofficial</span>
             Unofficial forecast — not an official NWS or NHC product.
