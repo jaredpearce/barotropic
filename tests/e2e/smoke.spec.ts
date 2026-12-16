@@ -44,3 +44,22 @@ test('Use Case: uses granted browser geolocation to select the current city', as
 
   await expect(page.getByRole('button', { name: /Raleigh, NC/i })).toBeVisible();
 });
+
+test('Use Case: opens the location picker as a native modal and cancels without changing location', async ({
+  page,
+}) => {
+  await page.goto('/');
+
+  const trigger = page.getByRole('button', { name: /Cary, NC/i });
+  await trigger.click();
+
+  const dialog = page.getByRole('dialog', { name: 'Choose a location' });
+  await expect(dialog).toBeVisible();
+  expect(await dialog.evaluate((element) => element.matches(':modal'))).toBe(true);
+
+  await page.keyboard.press('Escape');
+
+  await expect(dialog).not.toBeVisible();
+  await expect(trigger).toHaveAccessibleName('Change location, currently Cary, NC');
+  expect(await page.evaluate(() => window.localStorage.getItem('barotropic.location'))).toBeNull();
+});

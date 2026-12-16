@@ -69,14 +69,27 @@ describe('share payload codec', () => {
     expect(decodeSharePayload('a'.repeat(8001))).toBeNull();
 
     const badVersion = encodeSharePayload(samplePayload()).replace(/./, (c) => c); // keep shape but mutate JSON
-    const bytes = Buffer.from(JSON.stringify({ v: 999, ln: 'X', vs: '2026-11-03T12:00', va: emptyForecastValues(), rs: '', ia: '2026-11-03T10:00:00.000Z' }), 'utf8');
+    const bytes = Buffer.from(
+      JSON.stringify({
+        v: 999,
+        ln: 'X',
+        vs: '2026-11-03T12:00',
+        va: emptyForecastValues(),
+        rs: '',
+        ia: '2026-11-03T10:00:00.000Z',
+      }),
+      'utf8',
+    );
     const encodedBad = bytes.toString('base64url');
     expect(decodeSharePayload(encodedBad)).toBeNull();
     expect(decodeSharePayload(badVersion)).not.toBeNull();
   });
 
   it('rejects malformed payload shapes safely', () => {
-    const bad = Buffer.from(JSON.stringify({ v: 1, ln: 'X', vs: 'nope', va: {}, rs: '', ia: 'bad' }), 'utf8').toString('base64url');
+    const bad = Buffer.from(
+      JSON.stringify({ v: 1, ln: 'X', vs: 'nope', va: {}, rs: '', ia: 'bad' }),
+      'utf8',
+    ).toString('base64url');
     expect(decodeSharePayload(bad)).toBeNull();
   });
 
@@ -94,10 +107,24 @@ describe('share payload codec', () => {
   });
 
   it('summarizes key values without double-appending units', () => {
-    expect(summarizeSharePayload(samplePayload())).toBe('High 25°C · Low 14°C · PoP 40% · Partly cloudy');
-    expect(summarizeSharePayload(samplePayload({
-      values: { ...emptyForecastValues(), high: '25°C', low: '14°C', pop: '40%', sky: 'Partly cloudy' },
-    }))).toBe('High 25°C · Low 14°C · PoP 40% · Partly cloudy');
-    expect(summarizeSharePayload(samplePayload({ values: emptyForecastValues() }))).toBe('Shared forecast');
+    expect(summarizeSharePayload(samplePayload())).toBe(
+      'High 25°C · Low 14°C · PoP 40% · Partly cloudy',
+    );
+    expect(
+      summarizeSharePayload(
+        samplePayload({
+          values: {
+            ...emptyForecastValues(),
+            high: '25°C',
+            low: '14°C',
+            pop: '40%',
+            sky: 'Partly cloudy',
+          },
+        }),
+      ),
+    ).toBe('High 25°C · Low 14°C · PoP 40% · Partly cloudy');
+    expect(summarizeSharePayload(samplePayload({ values: emptyForecastValues() }))).toBe(
+      'Shared forecast',
+    );
   });
 });

@@ -1,4 +1,8 @@
-import type { ForecastRevision, ForecastSnapshot, ForecastValues } from '@/lib/forecast-workspace/db';
+import type {
+  ForecastRevision,
+  ForecastSnapshot,
+  ForecastValues,
+} from '@/lib/forecast-workspace/db';
 import { forecastFieldKeys } from '@/lib/forecast-workspace/db';
 import { forecastFieldByKey } from '@/lib/forecast-workspace/fields';
 
@@ -109,7 +113,9 @@ function fromWire(value: unknown): ShareForecastPayload | null {
   const latitude = asFiniteNumber(value.la);
   const longitude = asFiniteNumber(value.lo);
   const revisionNumber =
-    typeof value.rn === 'number' && Number.isInteger(value.rn) && value.rn > 0 ? value.rn : undefined;
+    typeof value.rn === 'number' && Number.isInteger(value.rn) && value.rn > 0
+      ? value.rn
+      : undefined;
   const mode = value.md === 'met' || value.md === 'plain' ? value.md : undefined;
 
   return {
@@ -255,7 +261,9 @@ function sharePayloadFromParts(input: {
   };
 }
 
-export function getShareParam(searchParams: { get(name: string): string | null } | URLSearchParams): string | null {
+export function getShareParam(
+  searchParams: { get(name: string): string | null } | URLSearchParams,
+): string | null {
   return searchParams.get(SHARE_PARAM);
 }
 
@@ -287,9 +295,12 @@ export function formatShareValueWithUnit(key: 'high' | 'low' | 'pop', value: str
 
 export function summarizeSharePayload(payload: ShareForecastPayload): string {
   const parts: string[] = [];
-  if (payload.values.high.trim()) parts.push(`High ${formatShareValueWithUnit('high', payload.values.high)}`);
-  if (payload.values.low.trim()) parts.push(`Low ${formatShareValueWithUnit('low', payload.values.low)}`);
-  if (payload.values.pop.trim()) parts.push(`PoP ${formatShareValueWithUnit('pop', payload.values.pop)}`);
+  if (payload.values.high.trim())
+    parts.push(`High ${formatShareValueWithUnit('high', payload.values.high)}`);
+  if (payload.values.low.trim())
+    parts.push(`Low ${formatShareValueWithUnit('low', payload.values.low)}`);
+  if (payload.values.pop.trim())
+    parts.push(`PoP ${formatShareValueWithUnit('pop', payload.values.pop)}`);
   if (payload.values.sky.trim()) parts.push(payload.values.sky.trim());
   return parts.length > 0 ? parts.join(' · ') : 'Shared forecast';
 }

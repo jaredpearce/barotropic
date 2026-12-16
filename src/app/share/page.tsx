@@ -42,7 +42,9 @@ export async function generateMetadata({ searchParams }: SharePageProps): Promis
       title,
       description,
       type: 'website',
-      images: [{ url: ogImage, width: 1200, height: 630, alt: `Forecast for ${payload.locationName}` }],
+      images: [
+        { url: ogImage, width: 1200, height: 630, alt: `Forecast for ${payload.locationName}` },
+      ],
     },
     twitter: {
       card: 'summary_large_image',
@@ -60,7 +62,11 @@ export default function SharePage({ searchParams }: SharePageProps) {
     return (
       <main className="share-page">
         <article className="share-card" aria-label="Invalid shared forecast">
-          <div className="share-unofficial-banner" role="note" aria-label="Unofficial forecast notice">
+          <div
+            className="share-unofficial-banner"
+            role="note"
+            aria-label="Unofficial forecast notice"
+          >
             <p className="share-unofficial-label">
               <span className="share-unofficial-pill">Unofficial</span>
               Unofficial forecast — not an official NWS or NHC product.

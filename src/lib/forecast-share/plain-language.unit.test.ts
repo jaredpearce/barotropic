@@ -7,7 +7,15 @@ const payload: ShareForecastPayload = {
   v: SHARE_SCHEMA_VERSION,
   locationName: 'Boston',
   validStart: '2026-11-03T12:00',
-  values: { ...emptyForecastValues(), high: '25', low: '14', pop: '40', wind: 'SW 8 m/s', sky: 'Cloudy', hazards: 'None' },
+  values: {
+    ...emptyForecastValues(),
+    high: '25',
+    low: '14',
+    pop: '40',
+    wind: 'SW 8 m/s',
+    sky: 'Cloudy',
+    hazards: 'None',
+  },
   reasoning: 'Reason',
   issuedAt: '2026-11-03T10:00:00.000Z',
 };

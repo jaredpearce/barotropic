@@ -83,7 +83,6 @@ export const TopNavigation: React.FC = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
-  const [isLocationPickerOpen, setIsLocationPickerOpen] = useState(false);
   const [searchText, setSearchText] = useState('');
   const [results, setResults] = useState<LocationResult[]>([]);
   const [searchState, setSearchState] = useState<'idle' | 'loading' | 'empty' | 'error'>('idle');
@@ -91,6 +90,7 @@ export const TopNavigation: React.FC = () => {
   const [locationMessage, setLocationMessage] = useState('');
   const menuRef = useRef<HTMLDivElement>(null);
   const profileMenuRef = useRef<HTMLDivElement>(null);
+  const locationPickerRef = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
     setNow(new Date());
@@ -183,7 +183,7 @@ export const TopNavigation: React.FC = () => {
       };
       setLocation(selectedLocation);
       setLocationState('idle');
-      setIsLocationPickerOpen(false);
+      locationPickerRef.current?.close();
     } catch (error) {
       setLocationState('error');
       if (typeof error === 'object' && error !== null && 'code' in error && error.code === 1) {
@@ -228,10 +228,15 @@ export const TopNavigation: React.FC = () => {
   function selectLocation(result: LocationResult) {
     const selectedLocation = { ...result, label: locationLabel(result) };
     setLocation(selectedLocation);
-    setIsLocationPickerOpen(false);
+    locationPickerRef.current?.close();
     setSearchText('');
     setResults([]);
     setSearchState('idle');
+  }
+
+  function openLocationPicker() {
+    const dialog = locationPickerRef.current;
+    if (dialog && !dialog.open) dialog.showModal();
   }
 
   const clock = formatClock(now);
@@ -324,11 +329,10 @@ export const TopNavigation: React.FC = () => {
           </button>
 
           <button
-            aria-expanded={isLocationPickerOpen}
             aria-haspopup="dialog"
             aria-label={`Change location, currently ${location.label}`}
             className="app-topnav-link app-topnav-button"
-            onClick={() => setIsLocationPickerOpen(true)}
+            onClick={openLocationPicker}
             title={`Change location (${location.label})`}
             type="button"
           >
@@ -386,89 +390,80 @@ export const TopNavigation: React.FC = () => {
 
       {isSettingsOpen && <SettingsDrawer onClose={() => setIsSettingsOpen(false)} />}
 
-      {isLocationPickerOpen && (
-        <div
-          className="location-picker-backdrop"
-          onMouseDown={(event) => {
-            if (event.target === event.currentTarget) setIsLocationPickerOpen(false);
-          }}
-        >
-          <section
-            aria-labelledby="location-picker-title"
-            aria-modal="true"
-            className="location-picker"
-            onKeyDown={(event) => {
-              if (event.key === 'Escape') setIsLocationPickerOpen(false);
-            }}
-            role="dialog"
-          >
-            <div className="location-picker-heading">
-              <h2 id="location-picker-title">Choose a location</h2>
-              <button
-                aria-label="Close location search"
-                className="location-picker-close"
-                onClick={() => setIsLocationPickerOpen(false)}
-                type="button"
-              >
-                ×
-              </button>
-            </div>
-            <form className="location-search-form" onSubmit={searchLocations}>
-              <button
-                className="location-current-button"
-                disabled={locationState === 'loading'}
-                onClick={() => void useCurrentLocation()}
-                type="button"
-              >
-                {locationState === 'loading' ? 'Finding your location…' : 'Use my current location'}
-              </button>
-              {locationMessage && (
-                <p aria-live="polite" className="location-permission-message">
-                  {locationMessage}
-                </p>
-              )}
-              <label className="location-search-label" htmlFor="location-search">
-                City, state, or postal code
-              </label>
-              <div className="location-search-row">
-                <input
-                  autoFocus
-                  autoComplete="off"
-                  id="location-search"
-                  onChange={(event) => setSearchText(event.target.value)}
-                  placeholder="Search places"
-                  type="search"
-                  value={searchText}
-                />
-                <button
-                  className="location-search-submit"
-                  disabled={searchState === 'loading'}
-                  type="submit"
-                >
-                  {searchState === 'loading' ? 'Searching' : 'Search'}
-                </button>
-              </div>
-            </form>
-            <div aria-live="polite" className="location-search-results">
-              {searchState === 'loading' && <p>Searching locations…</p>}
-              {searchState === 'empty' && <p>No locations found. Try a nearby city or ZIP code.</p>}
-              {searchState === 'error' && <p>Location search is unavailable. Please try again.</p>}
-              {results.map((result) => (
-                <button
-                  className="location-result"
-                  key={`${result.id}-${result.latitude}-${result.longitude}`}
-                  onClick={() => selectLocation(result)}
-                  type="button"
-                >
-                  <span>{locationLabel(result)}</span>
-                  <span className="location-result-country">{result.country}</span>
-                </button>
-              ))}
-            </div>
-            <p className="location-picker-current">Current location: {location.label}</p>
-          </section>
+      <dialog
+        aria-labelledby="location-picker-title"
+        className="location-picker"
+        onClick={(event) => {
+          if (event.target === event.currentTarget) locationPickerRef.current?.close();
+        }}
+        ref={locationPickerRef}
+      >
+        <div className="location-picker-heading">
+          <h2 id="location-picker-title">Choose a location</h2>
+          <form method="dialog">
+            <button
+              aria-label="Close location search"
+              className="location-picker-close"
+              type="submit"
+            >
+              ×
+            </button>
+          </form>
         </div>
-      )}
+        <form className="location-search-form" onSubmit={searchLocations}>
+          <button
+            className="location-current-button"
+            disabled={locationState === 'loading'}
+            onClick={() => void useCurrentLocation()}
+            type="button"
+          >
+            {locationState === 'loading' ? 'Finding your location…' : 'Use my current location'}
+          </button>
+          {locationMessage && (
+            <p aria-live="polite" className="location-permission-message">
+              {locationMessage}
+            </p>
+          )}
+          <label className="location-search-label" htmlFor="location-search">
+            City, state, or postal code
+          </label>
+          <div className="location-search-row">
+            <input
+              autoFocus
+              autoComplete="off"
+              id="location-search"
+              onChange={(event) => setSearchText(event.target.value)}
+              placeholder="Search places"
+              type="search"
+              value={searchText}
+            />
+            <button
+              className="location-search-submit"
+              disabled={searchState === 'loading'}
+              type="submit"
+            >
+              {searchState === 'loading' ? 'Searching' : 'Search'}
+            </button>
+          </div>
+        </form>
+        <div aria-live="polite" className="location-search-results">
+          {searchState === 'loading' && <p>Searching locations…</p>}
+          {searchState === 'empty' && <p>No locations found. Try a nearby city or ZIP code.</p>}
+          {searchState === 'error' && <p>Location search is unavailable. Please try again.</p>}
+          {results.map((result) => (
+            <button
+              className="location-result"
+              key={`${result.id}-${result.latitude}-${result.longitude}`}
+              onClick={() => selectLocation(result)}
+              type="button"
+            >
+              <span>{locationLabel(result)}</span>
+              <span className="location-result-country">{result.country}</span>
+            </button>
+          ))}
+        </div>
+        <p className="location-picker-current">Current location: {location.label}</p>
+      </dialog>
     </>
   );
 };
