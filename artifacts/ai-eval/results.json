@@ -1,0 +1,91 @@
+{
+  "total": 12,
+  "failed": 0,
+  "passed": 12,
+  "results": [
+    {
+      "name": "temperature-agreement",
+      "ok": true,
+      "unknownClaimIds": [],
+      "claimCount": 5,
+      "summary": "Temperature comparison for Cary, NC: 4 source(s), 4 data point(s), range 19.5°C to 21.0°C, average 20.3°C."
+    },
+    {
+      "name": "temperature-disagreement",
+      "ok": true,
+      "unknownClaimIds": [],
+      "claimCount": 4,
+      "summary": "Temperature comparison for Denver, CO: 3 source(s), 3 data point(s), range -1.0°C to 12.0°C, average 5.3°C."
+    },
+    {
+      "name": "precipitation-high-spread",
+      "ok": true,
+      "unknownClaimIds": [],
+      "claimCount": 4,
+      "summary": "Precipitation probability comparison for Seattle, WA: 3 source(s), 3 data point(s), range 20% to 80%, average 55%."
+    },
+    {
+      "name": "wind-missing-source",
+      "ok": true,
+      "unknownClaimIds": [],
+      "claimCount": 3,
+      "summary": "Wind comparison for Chicago, IL: 2 source(s), 2 data point(s), range 8.0 m/s to 10.0 m/s, average 9.0 m/s."
+    },
+    {
+      "name": "sparse-null-values",
+      "ok": true,
+      "unknownClaimIds": [],
+      "claimCount": 3,
+      "summary": "Temperature comparison for Miami, FL: 2 source(s), 1 data point(s), range 29.0°C to 29.0°C, average 29.0°C."
+    },
+    {
+      "name": "all-null-values",
+      "ok": true,
+      "unknownClaimIds": [],
+      "claimCount": 2,
+      "summary": "No wind evidence is available for Austin, TX."
+    },
+    {
+      "name": "empty-evidence",
+      "ok": true,
+      "unknownClaimIds": [],
+      "claimCount": 0,
+      "summary": "No temperature evidence is available for Phoenix, AZ."
+    },
+    {
+      "name": "single-source",
+      "ok": true,
+      "unknownClaimIds": [],
+      "claimCount": 2,
+      "summary": "Temperature comparison for Boston, MA: 1 source(s), 1 data point(s), range 10.0°C to 10.0°C, average 10.0°C."
+    },
+    {
+      "name": "wind-strong",
+      "ok": true,
+      "unknownClaimIds": [],
+      "claimCount": 4,
+      "summary": "Wind comparison for Amarillo, TX: 3 source(s), 3 data point(s), range 18.0 m/s to 25.0 m/s, average 21.7 m/s."
+    },
+    {
+      "name": "precipitation-low",
+      "ok": true,
+      "unknownClaimIds": [],
+      "claimCount": 3,
+      "summary": "Precipitation probability comparison for Las Vegas, NV: 2 source(s), 2 data point(s), range 0% to 5%, average 3%."
+    },
+    {
+      "name": "multi-timepoint-temperature",
+      "ok": true,
+      "unknownClaimIds": [],
+      "claimCount": 3,
+      "summary": "Temperature comparison for New York, NY: 2 source(s), 4 data point(s), range 13.0°C to 17.0°C, average 15.0°C."
+    },
+    {
+      "name": "extreme-cold",
+      "ok": true,
+      "unknownClaimIds": [],
+      "claimCount": 4,
+      "summary": "Temperature comparison for Fairbanks, AK: 3 source(s), 3 data point(s), range -35.0°C to -31.0°C, average -33.0°C."
+    }
+  ]
+}

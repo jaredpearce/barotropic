@@ -27,6 +27,8 @@ export interface SeriesChartProps {
   dateOnly?: boolean;
   formatRunTime?: (value: string) => string;
   formatRetrievedAt?: (value: string) => string;
+  /** Evidence IDs to visually highlight (claim selection). */
+  highlightedEvidenceIds?: ReadonlySet<string>;
 }
 
 const MARGIN = { top: 16, right: 16, bottom: 30, left: 52 };
@@ -73,6 +75,7 @@ function ChartFrame({
   dateOnly,
   formatRunTime,
   formatRetrievedAt,
+  highlightedEvidenceIds,
 }: FrameProps) {
   const innerWidth = Math.max(0, width - MARGIN.left - MARGIN.right);
   const innerHeight = Math.max(0, height - MARGIN.top - MARGIN.bottom);
@@ -153,12 +156,31 @@ function ChartFrame({
                 fill="none"
                 key={`${item.id}-${index}`}
                 stroke={item.color}
+                strokeOpacity={highlightedEvidenceIds && highlightedEvidenceIds.size > 0 ? 0.45 : 1}
                 strokeWidth={2}
                 x={(point) => xScale(point.timestamp)}
                 y={(point) => yScale(point.value as number)}
               />
             )),
           )}
+          {highlightedEvidenceIds && highlightedEvidenceIds.size > 0 &&
+            series.flatMap((item) =>
+              item.points
+                .filter((point) => point.value !== null && point.evidenceId && highlightedEvidenceIds.has(point.evidenceId))
+                .map((point) => (
+                  <circle
+                    key={`${item.id}-${point.evidenceId}`}
+                    cx={xScale(point.timestamp)}
+                    cy={yScale(point.value as number)}
+                    data-evidence-id={point.evidenceId}
+                    data-highlighted="true"
+                    fill={item.color}
+                    r={5}
+                    stroke="#ffffff"
+                    strokeWidth={2}
+                  />
+                )),
+            )}
         </Group>
       </svg>
       <p className="series-chart-unit">Units: {unitLabel}</p>
@@ -180,17 +202,24 @@ function ChartFrame({
           </thead>
           <tbody>
             {series.flatMap((item) =>
-              item.points.map((point, index) => (
-                <tr key={`${item.id}-${point.timestamp}-${index}`}>
-                  <th scope="row">{item.label}</th>
-                  <td>
-                    <time dateTime={new Date(point.timestamp).toISOString()}>
-                      {tickFormatter.format(new Date(point.timestamp))}
-                    </time>
-                  </td>
-                  <td>{point.value === null ? 'No data' : formatValue(point.value)}</td>
-                </tr>
-              )),
+              item.points.map((point, index) => {
+                const highlighted = Boolean(point.evidenceId && highlightedEvidenceIds?.has(point.evidenceId));
+                return (
+                  <tr
+                    key={`${item.id}-${point.timestamp}-${index}`}
+                    data-evidence-id={point.evidenceId}
+                    data-highlighted={highlighted ? 'true' : 'false'}
+                  >
+                    <th scope="row">{item.label}{highlighted ? ' (highlighted)' : ''}</th>
+                    <td>
+                      <time dateTime={new Date(point.timestamp).toISOString()}>
+                        {tickFormatter.format(new Date(point.timestamp))}
+                      </time>
+                    </td>
+                    <td>{point.value === null ? 'No data' : formatValue(point.value)}</td>
+                  </tr>
+                );
+              }),
             )}
           </tbody>
         </table>

@@ -24,7 +24,9 @@
     "e2e": "playwright test",
     "e2e:headed": "playwright test --headed",
     "e2e:ui": "playwright test --ui",
-    "e2e:docker": "docker compose -f docker-compose.test.yml up --abort-on-container-exit"
+    "e2e:docker": "docker compose -f docker-compose.test.yml up --abort-on-container-exit",
+    "eval:ai": "bun scripts/run-ai-eval.mjs",
+    "eval:ai:ci": "bun scripts/run-ai-eval.mjs"
   },
   "dependencies": {
     "@heroicons/react": "^2.2.0",

@@ -1,0 +1,399 @@
+[
+  {
+    "name": "temperature-agreement",
+    "request": {
+      "locationLabel": "Cary, NC",
+      "variable": "temperature",
+      "evidence": [
+        {
+          "id": "ev:NWS:temperature:2026-11-03T12:00:00.000Z",
+          "source": "NWS",
+          "variable": "temperature",
+          "timestamp": "2026-11-03T12:00:00.000Z",
+          "value": 20,
+          "runTime": null,
+          "retrievedAt": "2026-11-03T11:00:00.000Z",
+          "label": "NWS"
+        },
+        {
+          "id": "ev:GFS:temperature:2026-11-03T12:00:00.000Z",
+          "source": "GFS",
+          "variable": "temperature",
+          "timestamp": "2026-11-03T12:00:00.000Z",
+          "value": 21,
+          "runTime": null,
+          "retrievedAt": "2026-11-03T11:05:00.000Z",
+          "label": "GFS"
+        },
+        {
+          "id": "ev:HRRR:temperature:2026-11-03T12:00:00.000Z",
+          "source": "HRRR",
+          "variable": "temperature",
+          "timestamp": "2026-11-03T12:00:00.000Z",
+          "value": 20.5,
+          "runTime": null,
+          "retrievedAt": "2026-11-03T11:06:00.000Z",
+          "label": "HRRR"
+        },
+        {
+          "id": "ev:ECMWF:temperature:2026-11-03T12:00:00.000Z",
+          "source": "ECMWF",
+          "variable": "temperature",
+          "timestamp": "2026-11-03T12:00:00.000Z",
+          "value": 19.5,
+          "runTime": null,
+          "retrievedAt": "2026-11-03T11:07:00.000Z",
+          "label": "ECMWF"
+        }
+      ]
+    }
+  },
+  {
+    "name": "temperature-disagreement",
+    "request": {
+      "locationLabel": "Denver, CO",
+      "variable": "temperature",
+      "evidence": [
+        {
+          "id": "ev:NWS:temperature:2026-11-03T12:00:00.000Z",
+          "source": "NWS",
+          "variable": "temperature",
+          "timestamp": "2026-11-03T12:00:00.000Z",
+          "value": 5,
+          "runTime": null,
+          "retrievedAt": "2026-11-03T11:00:00.000Z",
+          "label": "NWS"
+        },
+        {
+          "id": "ev:GFS:temperature:2026-11-03T12:00:00.000Z",
+          "source": "GFS",
+          "variable": "temperature",
+          "timestamp": "2026-11-03T12:00:00.000Z",
+          "value": 12,
+          "runTime": null,
+          "retrievedAt": "2026-11-03T11:05:00.000Z",
+          "label": "GFS"
+        },
+        {
+          "id": "ev:ECMWF:temperature:2026-11-03T12:00:00.000Z",
+          "source": "ECMWF",
+          "variable": "temperature",
+          "timestamp": "2026-11-03T12:00:00.000Z",
+          "value": -1,
+          "runTime": null,
+          "retrievedAt": "2026-11-03T11:07:00.000Z",
+          "label": "ECMWF"
+        }
+      ]
+    }
+  },
+  {
+    "name": "precipitation-high-spread",
+    "request": {
+      "locationLabel": "Seattle, WA",
+      "variable": "precipitation",
+      "evidence": [
+        {
+          "id": "ev:NWS:precipitation:2026-11-03T12:00:00.000Z",
+          "source": "NWS",
+          "variable": "precipitation",
+          "timestamp": "2026-11-03T12:00:00.000Z",
+          "value": 80,
+          "runTime": null,
+          "retrievedAt": "2026-11-03T11:00:00.000Z",
+          "label": "NWS"
+        },
+        {
+          "id": "ev:GFS:precipitation:2026-11-03T12:00:00.000Z",
+          "source": "GFS",
+          "variable": "precipitation",
+          "timestamp": "2026-11-03T12:00:00.000Z",
+          "value": 20,
+          "runTime": null,
+          "retrievedAt": "2026-11-03T11:05:00.000Z",
+          "label": "GFS"
+        },
+        {
+          "id": "ev:HRRR:precipitation:2026-11-03T12:00:00.000Z",
+          "source": "HRRR",
+          "variable": "precipitation",
+          "timestamp": "2026-11-03T12:00:00.000Z",
+          "value": 65,
+          "runTime": null,
+          "retrievedAt": "2026-11-03T11:06:00.000Z",
+          "label": "HRRR"
+        }
+      ]
+    }
+  },
+  {
+    "name": "wind-missing-source",
+    "request": {
+      "locationLabel": "Chicago, IL",
+      "variable": "wind",
+      "evidence": [
+        {
+          "id": "ev:NWS:wind:2026-11-03T12:00:00.000Z",
+          "source": "NWS",
+          "variable": "wind",
+          "timestamp": "2026-11-03T12:00:00.000Z",
+          "value": 8,
+          "runTime": null,
+          "retrievedAt": "2026-11-03T11:00:00.000Z",
+          "label": "NWS"
+        },
+        {
+          "id": "ev:GFS:wind:2026-11-03T12:00:00.000Z",
+          "source": "GFS",
+          "variable": "wind",
+          "timestamp": "2026-11-03T12:00:00.000Z",
+          "value": 10,
+          "runTime": null,
+          "retrievedAt": "2026-11-03T11:05:00.000Z",
+          "label": "GFS"
+        }
+      ]
+    }
+  },
+  {
+    "name": "sparse-null-values",
+    "request": {
+      "locationLabel": "Miami, FL",
+      "variable": "temperature",
+      "evidence": [
+        {
+          "id": "ev:NWS:temperature:2026-11-03T12:00:00.000Z",
+          "source": "NWS",
+          "variable": "temperature",
+          "timestamp": "2026-11-03T12:00:00.000Z",
+          "value": null,
+          "runTime": null,
+          "retrievedAt": "2026-11-03T11:00:00.000Z",
+          "label": "NWS"
+        },
+        {
+          "id": "ev:GFS:temperature:2026-11-03T12:00:00.000Z",
+          "source": "GFS",
+          "variable": "temperature",
+          "timestamp": "2026-11-03T12:00:00.000Z",
+          "value": 29,
+          "runTime": null,
+          "retrievedAt": "2026-11-03T11:05:00.000Z",
+          "label": "GFS"
+        }
+      ]
+    }
+  },
+  {
+    "name": "all-null-values",
+    "request": {
+      "locationLabel": "Austin, TX",
+      "variable": "wind",
+      "evidence": [
+        {
+          "id": "ev:NWS:wind:2026-11-03T12:00:00.000Z",
+          "source": "NWS",
+          "variable": "wind",
+          "timestamp": "2026-11-03T12:00:00.000Z",
+          "value": null,
+          "runTime": null,
+          "retrievedAt": "2026-11-03T11:00:00.000Z",
+          "label": "NWS"
+        },
+        {
+          "id": "ev:GFS:wind:2026-11-03T12:00:00.000Z",
+          "source": "GFS",
+          "variable": "wind",
+          "timestamp": "2026-11-03T12:00:00.000Z",
+          "value": null,
+          "runTime": null,
+          "retrievedAt": "2026-11-03T11:05:00.000Z",
+          "label": "GFS"
+        }
+      ]
+    }
+  },
+  {
+    "name": "empty-evidence",
+    "request": {
+      "locationLabel": "Phoenix, AZ",
+      "variable": "temperature",
+      "evidence": []
+    }
+  },
+  {
+    "name": "single-source",
+    "request": {
+      "locationLabel": "Boston, MA",
+      "variable": "temperature",
+      "evidence": [
+        {
+          "id": "ev:NWS:temperature:2026-11-03T12:00:00.000Z",
+          "source": "NWS",
+          "variable": "temperature",
+          "timestamp": "2026-11-03T12:00:00.000Z",
+          "value": 10,
+          "runTime": null,
+          "retrievedAt": "2026-11-03T11:00:00.000Z",
+          "label": "NWS"
+        }
+      ]
+    }
+  },
+  {
+    "name": "wind-strong",
+    "request": {
+      "locationLabel": "Amarillo, TX",
+      "variable": "wind",
+      "evidence": [
+        {
+          "id": "ev:NWS:wind:2026-11-03T12:00:00.000Z",
+          "source": "NWS",
+          "variable": "wind",
+          "timestamp": "2026-11-03T12:00:00.000Z",
+          "value": 18,
+          "runTime": null,
+          "retrievedAt": "2026-11-03T11:00:00.000Z",
+          "label": "NWS"
+        },
+        {
+          "id": "ev:GFS:wind:2026-11-03T12:00:00.000Z",
+          "source": "GFS",
+          "variable": "wind",
+          "timestamp": "2026-11-03T12:00:00.000Z",
+          "value": 22,
+          "runTime": null,
+          "retrievedAt": "2026-11-03T11:05:00.000Z",
+          "label": "GFS"
+        },
+        {
+          "id": "ev:HRRR:wind:2026-11-03T12:00:00.000Z",
+          "source": "HRRR",
+          "variable": "wind",
+          "timestamp": "2026-11-03T12:00:00.000Z",
+          "value": 25,
+          "runTime": null,
+          "retrievedAt": "2026-11-03T11:06:00.000Z",
+          "label": "HRRR"
+        }
+      ]
+    }
+  },
+  {
+    "name": "precipitation-low",
+    "request": {
+      "locationLabel": "Las Vegas, NV",
+      "variable": "precipitation",
+      "evidence": [
+        {
+          "id": "ev:NWS:precipitation:2026-11-03T12:00:00.000Z",
+          "source": "NWS",
+          "variable": "precipitation",
+          "timestamp": "2026-11-03T12:00:00.000Z",
+          "value": 0,
+          "runTime": null,
+          "retrievedAt": "2026-11-03T11:00:00.000Z",
+          "label": "NWS"
+        },
+        {
+          "id": "ev:GFS:precipitation:2026-11-03T12:00:00.000Z",
+          "source": "GFS",
+          "variable": "precipitation",
+          "timestamp": "2026-11-03T12:00:00.000Z",
+          "value": 5,
+          "runTime": null,
+          "retrievedAt": "2026-11-03T11:05:00.000Z",
+          "label": "GFS"
+        }
+      ]
+    }
+  },
+  {
+    "name": "multi-timepoint-temperature",
+    "request": {
+      "locationLabel": "New York, NY",
+      "variable": "temperature",
+      "evidence": [
+        {
+          "id": "ev:NWS:temperature:2026-11-03T12:00:00.000Z",
+          "source": "NWS",
+          "variable": "temperature",
+          "timestamp": "2026-11-03T12:00:00.000Z",
+          "value": 14,
+          "runTime": null,
+          "retrievedAt": "2026-11-03T11:00:00.000Z",
+          "label": "NWS"
+        },
+        {
+          "id": "ev:NWS:temperature:2026-11-03T15:00:00.000Z",
+          "source": "NWS",
+          "variable": "temperature",
+          "timestamp": "2026-11-03T15:00:00.000Z",
+          "value": 16,
+          "runTime": null,
+          "retrievedAt": "2026-11-03T11:00:00.000Z",
+          "label": "NWS"
+        },
+        {
+          "id": "ev:GFS:temperature:2026-11-03T12:00:00.000Z",
+          "source": "GFS",
+          "variable": "temperature",
+          "timestamp": "2026-11-03T12:00:00.000Z",
+          "value": 13,
+          "runTime": null,
+          "retrievedAt": "2026-11-03T11:05:00.000Z",
+          "label": "GFS"
+        },
+        {
+          "id": "ev:GFS:temperature:2026-11-03T15:00:00.000Z",
+          "source": "GFS",
+          "variable": "temperature",
+          "timestamp": "2026-11-03T15:00:00.000Z",
+          "value": 17,
+          "runTime": null,
+          "retrievedAt": "2026-11-03T11:05:00.000Z",
+          "label": "GFS"
+        }
+      ]
+    }
+  },
+  {
+    "name": "extreme-cold",
+    "request": {
+      "locationLabel": "Fairbanks, AK",
+      "variable": "temperature",
+      "evidence": [
+        {
+          "id": "ev:NWS:temperature:2026-11-03T12:00:00.000Z",
+          "source": "NWS",
+          "variable": "temperature",
+          "timestamp": "2026-11-03T12:00:00.000Z",
+          "value": -35,
+          "runTime": null,
+          "retrievedAt": "2026-11-03T11:00:00.000Z",
+          "label": "NWS"
+        },
+        {
+          "id": "ev:GFS:temperature:2026-11-03T12:00:00.000Z",
+          "source": "GFS",
+          "variable": "temperature",
+          "timestamp": "2026-11-03T12:00:00.000Z",
+          "value": -31,
+          "runTime": null,
+          "retrievedAt": "2026-11-03T11:05:00.000Z",
+          "label": "GFS"
+        },
+        {
+          "id": "ev:ECMWF:temperature:2026-11-03T12:00:00.000Z",
+          "source": "ECMWF",
+          "variable": "temperature",
+          "timestamp": "2026-11-03T12:00:00.000Z",
+          "value": -33,
+          "runTime": null,
+          "retrievedAt": "2026-11-03T11:07:00.000Z",
+          "label": "ECMWF"
+        }
+      ]
+    }
+  }
+]

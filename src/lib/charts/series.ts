@@ -13,6 +13,8 @@ export interface ChartPoint {
   /** Epoch milliseconds. */
   timestamp: number;
   value: number | null;
+  /** Stable evidence id for AI claim highlighting (compare screen). */
+  evidenceId?: string;
 }
 
 export interface ChartSeries {
@@ -61,12 +63,16 @@ function finiteOrNull(value: number | null | undefined): number | null {
 export function seriesFromRecords(
   records: readonly NormalizedWeatherRecord[],
   accessor: SeriesAccessor,
+  evidenceIdFor?: (record: NormalizedWeatherRecord, timestamp: number) => string | undefined,
 ): ChartPoint[] {
   const points: ChartPoint[] = [];
   for (const record of records) {
     const timestamp = parseRecordTimestamp(record.timestamp);
     if (timestamp === null) continue;
-    points.push({ timestamp, value: finiteOrNull(accessor(record)) });
+    const point: ChartPoint = { timestamp, value: finiteOrNull(accessor(record)) };
+    const evidenceId = evidenceIdFor?.(record, timestamp);
+    if (evidenceId) point.evidenceId = evidenceId;
+    points.push(point);
   }
   return points.sort((left, right) => left.timestamp - right.timestamp);
 }
@@ -81,11 +87,12 @@ export interface BuildSeriesOptions {
   retrievedAt?: string;
   description?: string;
   note?: string;
+  evidenceIdFor?: (record: NormalizedWeatherRecord, timestamp: number) => string | undefined;
 }
 
 /** Build a `ChartSeries` from normalized records and an accessor. */
-export function buildSeries({ records, accessor, ...rest }: BuildSeriesOptions): ChartSeries {
-  return { ...rest, points: seriesFromRecords(records, accessor) };
+export function buildSeries({ records, accessor, evidenceIdFor, ...rest }: BuildSeriesOptions): ChartSeries {
+  return { ...rest, points: seriesFromRecords(records, accessor, evidenceIdFor) };
 }
 
 /** Whether any series has at least one non-null point. */
