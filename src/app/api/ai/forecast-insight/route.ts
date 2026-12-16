@@ -37,7 +37,13 @@ export async function POST(request: Request) {
   const parsed = aiInsightRequestSchema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json(
-      { error: { code: 'INVALID_REQUEST', message: 'Invalid AI insight request', issues: parsed.error.issues } },
+      {
+        error: {
+          code: 'INVALID_REQUEST',
+          message: 'Invalid AI insight request',
+          issues: parsed.error.issues,
+        },
+      },
       { status: 400 },
     );
   }
@@ -48,7 +54,9 @@ export async function POST(request: Request) {
     const payload = degradedInsight('rate_limit');
     return NextResponse.json(payload, {
       status: 200,
-      headers: { 'Retry-After': String(Math.max(1, Math.ceil((rate.resetAt - Date.now()) / 1000))) },
+      headers: {
+        'Retry-After': String(Math.max(1, Math.ceil((rate.resetAt - Date.now()) / 1000))),
+      },
     });
   }
 

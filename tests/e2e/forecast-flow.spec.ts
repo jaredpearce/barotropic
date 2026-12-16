@@ -6,14 +6,40 @@ test('Use Case: create, reload, edit, and share a forecast', async ({ page }) =>
     // @ts-ignore
     window.__copiedShareUrl = '';
     // @ts-ignore
-    navigator.clipboard = { writeText: async (text: string) => { window.__copiedShareUrl = text; } };
+    navigator.clipboard = {
+      writeText: async (text: string) => {
+        window.__copiedShareUrl = text;
+      },
+    };
   });
 
   await page.route('**/api/geocode?**', (route) =>
-    route.fulfill({ json: { results: [{ id: '1', name: 'Cary', admin1: 'North Carolina', country: 'US', latitude: 35.7915, longitude: -78.7811 }] } }),
+    route.fulfill({
+      json: {
+        results: [
+          {
+            id: '1',
+            name: 'Cary',
+            admin1: 'North Carolina',
+            country: 'US',
+            latitude: 35.7915,
+            longitude: -78.7811,
+          },
+        ],
+      },
+    }),
   );
   await page.route('**/api/nws/point?**', (route) =>
-    route.fulfill({ json: { forecast: [], hourly: [], timeZone: 'America/New_York', stationId: 'KRDU', forecastIssuedAt: '2026-11-03T11:00:00Z', retrievedAt: '2026-11-03T12:00:00Z' } }),
+    route.fulfill({
+      json: {
+        forecast: [],
+        hourly: [],
+        timeZone: 'America/New_York',
+        stationId: 'KRDU',
+        forecastIssuedAt: '2026-11-03T11:00:00Z',
+        retrievedAt: '2026-11-03T12:00:00Z',
+      },
+    }),
   );
   await page.route('**/api/open-meteo/forecast**', (route) =>
     route.fulfill({ json: { models: {}, modelErrors: {} } }),
@@ -51,8 +77,14 @@ test('Use Case: create, reload, edit, and share a forecast', async ({ page }) =>
 
   await page.goto(shareUrl);
   await expect(page.getByText(/Unofficial forecast/i)).toBeVisible();
-  await expect(page.getByRole('link', { name: 'NWS' })).toHaveAttribute('href', 'https://www.weather.gov/');
-  await expect(page.getByRole('link', { name: 'NHC' })).toHaveAttribute('href', 'https://www.nhc.noaa.gov/');
+  await expect(page.getByRole('link', { name: 'NWS' })).toHaveAttribute(
+    'href',
+    'https://www.weather.gov/',
+  );
+  await expect(page.getByRole('link', { name: 'NHC' })).toHaveAttribute(
+    'href',
+    'https://www.nhc.noaa.gov/',
+  );
   await expect(page.getByRole('heading', { name: 'Meteorological forecast' })).toBeVisible();
   await page.getByRole('button', { name: 'Plain language' }).click();
   await expect(page.getByRole('heading', { name: 'Plain language forecast' })).toBeVisible();

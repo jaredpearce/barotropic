@@ -163,10 +163,16 @@ function ChartFrame({
               />
             )),
           )}
-          {highlightedEvidenceIds && highlightedEvidenceIds.size > 0 &&
+          {highlightedEvidenceIds &&
+            highlightedEvidenceIds.size > 0 &&
             series.flatMap((item) =>
               item.points
-                .filter((point) => point.value !== null && point.evidenceId && highlightedEvidenceIds.has(point.evidenceId))
+                .filter(
+                  (point) =>
+                    point.value !== null &&
+                    point.evidenceId &&
+                    highlightedEvidenceIds.has(point.evidenceId),
+                )
                 .map((point) => (
                   <circle
                     key={`${item.id}-${point.evidenceId}`}
@@ -203,14 +209,19 @@ function ChartFrame({
           <tbody>
             {series.flatMap((item) =>
               item.points.map((point, index) => {
-                const highlighted = Boolean(point.evidenceId && highlightedEvidenceIds?.has(point.evidenceId));
+                const highlighted = Boolean(
+                  point.evidenceId && highlightedEvidenceIds?.has(point.evidenceId),
+                );
                 return (
                   <tr
                     key={`${item.id}-${point.timestamp}-${index}`}
                     data-evidence-id={point.evidenceId}
                     data-highlighted={highlighted ? 'true' : 'false'}
                   >
-                    <th scope="row">{item.label}{highlighted ? ' (highlighted)' : ''}</th>
+                    <th scope="row">
+                      {item.label}
+                      {highlighted ? ' (highlighted)' : ''}
+                    </th>
                     <td>
                       <time dateTime={new Date(point.timestamp).toISOString()}>
                         {tickFormatter.format(new Date(point.timestamp))}

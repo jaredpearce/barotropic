@@ -1,5 +1,10 @@
 import { buildEvidenceId, parseEvidenceId } from './evidence-id';
-import { aiInsightResponseSchema, type AiInsightRequest, type AiInsightResponse, type EvidenceCatalogItem } from './schema';
+import {
+  aiInsightResponseSchema,
+  type AiInsightRequest,
+  type AiInsightResponse,
+  type EvidenceCatalogItem,
+} from './schema';
 
 function formatValue(variable: AiInsightRequest['variable'], value: number | null): string {
   if (value === null || !Number.isFinite(value)) return 'no data';
@@ -31,7 +36,9 @@ function mean(values: number[]): number | null {
 
 export function generateDeterministicInsight(request: AiInsightRequest): AiInsightResponse {
   const items = request.evidence.filter((item) => item.variable === request.variable);
-  const valid = items.filter((item): item is EvidenceCatalogItem & { value: number } => typeof item.value === 'number');
+  const valid = items.filter(
+    (item): item is EvidenceCatalogItem & { value: number } => typeof item.value === 'number',
+  );
   const bySource = sourceValues(items);
   const values = valid.map((i) => i.value);
   const avg = mean(values);
@@ -39,7 +46,11 @@ export function generateDeterministicInsight(request: AiInsightRequest): AiInsig
   const max = values.length ? Math.max(...values) : null;
 
   const variableLabel =
-    request.variable === 'temperature' ? 'temperature' : request.variable === 'wind' ? 'wind' : 'precipitation probability';
+    request.variable === 'temperature'
+      ? 'temperature'
+      : request.variable === 'wind'
+        ? 'wind'
+        : 'precipitation probability';
 
   const summary =
     valid.length === 0
@@ -58,7 +69,9 @@ export function generateDeterministicInsight(request: AiInsightRequest): AiInsig
     if (!representative) continue;
     const evidenceIds = [representative.id].filter((id) => parseEvidenceId(id));
     if (evidenceIds.length === 0) continue;
-    const sourceValid = sourceItems.filter((i): i is EvidenceCatalogItem & { value: number } => typeof i.value === 'number');
+    const sourceValid = sourceItems.filter(
+      (i): i is EvidenceCatalogItem & { value: number } => typeof i.value === 'number',
+    );
     const sourceAvg = mean(sourceValid.map((i) => i.value));
     claims.push({
       id: `claim-${claimIndex++}`,
@@ -70,8 +83,20 @@ export function generateDeterministicInsight(request: AiInsightRequest): AiInsig
   if (valid.length > 0) {
     const maxPoint = valid.reduce((a, b) => (b.value > a.value ? b : a));
     const minPoint = valid.reduce((a, b) => (b.value < a.value ? b : a));
-    const maxId = maxPoint.id || buildEvidenceId({ source: maxPoint.source, variable: request.variable, timestamp: maxPoint.timestamp });
-    const minId = minPoint.id || buildEvidenceId({ source: minPoint.source, variable: request.variable, timestamp: minPoint.timestamp });
+    const maxId =
+      maxPoint.id ||
+      buildEvidenceId({
+        source: maxPoint.source,
+        variable: request.variable,
+        timestamp: maxPoint.timestamp,
+      });
+    const minId =
+      minPoint.id ||
+      buildEvidenceId({
+        source: minPoint.source,
+        variable: request.variable,
+        timestamp: minPoint.timestamp,
+      });
     const spreadIds = [...new Set([minId, maxId])].filter((id) => parseEvidenceId(id));
     if (spreadIds.length > 0) {
       claims.push({

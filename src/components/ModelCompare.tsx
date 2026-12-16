@@ -63,7 +63,10 @@ export default function ModelCompare({ width }: ModelCompareProps) {
   const [selectedClaimId, setSelectedClaimId] = useState<string | null>(null);
 
   const variable = chartVariables[variableId];
-  const canonicalSeries = useMemo(() => toChartSeries(sources, variableId, 'metric'), [sources, variableId]);
+  const canonicalSeries = useMemo(
+    () => toChartSeries(sources, variableId, 'metric'),
+    [sources, variableId],
+  );
   const series = useMemo(
     () => mapSeriesValues(canonicalSeries, (value) => variable.toDisplay(value, unitSystem)),
     [canonicalSeries, unitSystem, variable],
@@ -96,7 +99,8 @@ export default function ModelCompare({ width }: ModelCompareProps) {
         if (controller.signal.aborted) return;
         setInsight({
           summary: 'AI insight is unavailable right now. The comparison chart is still available.',
-          plainLanguage: 'AI insight is unavailable right now. The comparison chart is still available.',
+          plainLanguage:
+            'AI insight is unavailable right now. The comparison chart is still available.',
           claims: [],
           meta: { degraded: true, reason: 'provider_unavailable' },
         });
@@ -106,7 +110,10 @@ export default function ModelCompare({ width }: ModelCompareProps) {
   }, [canonicalSeries, location.label, variableId]);
 
   const selectedClaim = insight?.claims.find((claim) => claim.id === selectedClaimId) ?? null;
-  const highlightedEvidenceIds = useMemo(() => new Set(selectedClaim?.evidenceIds ?? []), [selectedClaim]);
+  const highlightedEvidenceIds = useMemo(
+    () => new Set(selectedClaim?.evidenceIds ?? []),
+    [selectedClaim],
+  );
 
   return (
     <section aria-labelledby="compare-title" className="compare-screen">
@@ -117,7 +124,9 @@ export default function ModelCompare({ width }: ModelCompareProps) {
           </h1>
           <p className="compare-subtitle">
             {location.label}
-            {lastRetrievedAt ? ` · Retrieved ${formatDateTime(lastRetrievedAt, timeZone ?? 'UTC')}` : ''}
+            {lastRetrievedAt
+              ? ` · Retrieved ${formatDateTime(lastRetrievedAt, timeZone ?? 'UTC')}`
+              : ''}
           </p>
         </div>
         <div className="compare-controls">
@@ -216,7 +225,11 @@ export default function ModelCompare({ width }: ModelCompareProps) {
         <ul aria-label="Unavailable sources" className="compare-unavailable">
           {failed.map((source) => (
             <li className="compare-unavailable-item" key={source.id} role="alert">
-              <span aria-hidden="true" className="compare-unavailable-swatch" style={{ backgroundColor: source.color }} />
+              <span
+                aria-hidden="true"
+                className="compare-unavailable-swatch"
+                style={{ backgroundColor: source.color }}
+              />
               <strong>{source.label}</strong>
               <span>{source.error}</span>
             </li>

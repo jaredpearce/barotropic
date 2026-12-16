@@ -32,7 +32,9 @@ export const aiClaimSchema = z.object({
 
 export const aiInsightMetaSchema = z.object({
   degraded: z.boolean(),
-  reason: z.enum(['rate_limit', 'spend_cap', 'provider_unavailable', 'invalid_model_output']).nullable(),
+  reason: z
+    .enum(['rate_limit', 'spend_cap', 'provider_unavailable', 'invalid_model_output'])
+    .nullable(),
 });
 
 export const aiInsightResponseSchema = z

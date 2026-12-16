@@ -91,7 +91,12 @@ export interface BuildSeriesOptions {
 }
 
 /** Build a `ChartSeries` from normalized records and an accessor. */
-export function buildSeries({ records, accessor, evidenceIdFor, ...rest }: BuildSeriesOptions): ChartSeries {
+export function buildSeries({
+  records,
+  accessor,
+  evidenceIdFor,
+  ...rest
+}: BuildSeriesOptions): ChartSeries {
   return { ...rest, points: seriesFromRecords(records, accessor, evidenceIdFor) };
 }
 

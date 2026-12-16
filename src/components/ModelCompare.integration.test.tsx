@@ -108,12 +108,20 @@ function stubComparisonFetch({
       return Promise.resolve(Response.json(models, { status: modelsStatus }));
     }
     if (url.includes('/api/ai/forecast-insight')) {
-      return Promise.resolve(Response.json({
-        summary: 'Test insight summary.',
-        plainLanguage: 'Test plain language.',
-        claims: [{ id: 'claim-1', text: 'NWS is warmer at the selected point.', evidenceIds: ['ev:NWS:temperature:2026-11-03T17:00:00.000Z'] }],
-        meta: { degraded: false, reason: null },
-      }));
+      return Promise.resolve(
+        Response.json({
+          summary: 'Test insight summary.',
+          plainLanguage: 'Test plain language.',
+          claims: [
+            {
+              id: 'claim-1',
+              text: 'NWS is warmer at the selected point.',
+              evidenceIds: ['ev:NWS:temperature:2026-11-03T17:00:00.000Z'],
+            },
+          ],
+          meta: { degraded: false, reason: null },
+        }),
+      );
     }
     return Promise.resolve(Response.json({ results: [] }));
   });
@@ -148,13 +156,20 @@ describe('ModelCompare integration', () => {
     const user = userEvent.setup();
     renderWithProviders(<ModelCompare width={720} />);
 
-    const claim = await screen.findByRole('button', { name: /NWS is warmer at the selected point/i });
+    const claim = await screen.findByRole('button', {
+      name: /NWS is warmer at the selected point/i,
+    });
     await user.click(claim);
 
     expect(claim).toHaveAttribute('aria-pressed', 'true');
     const highlightedRows = document.querySelectorAll('[data-highlighted="true"]');
     expect(highlightedRows.length).toBeGreaterThan(0);
-    expect(Array.from(highlightedRows).some((el) => el.getAttribute('data-evidence-id') === 'ev:NWS:temperature:2026-11-03T17:00:00.000Z')).toBe(true);
+    expect(
+      Array.from(highlightedRows).some(
+        (el) =>
+          el.getAttribute('data-evidence-id') === 'ev:NWS:temperature:2026-11-03T17:00:00.000Z',
+      ),
+    ).toBe(true);
   });
 
   it('switches the plotted variable and unit label', async () => {

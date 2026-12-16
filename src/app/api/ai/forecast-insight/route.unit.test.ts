@@ -14,7 +14,11 @@ function request(body: unknown, ip = '127.0.0.1') {
 
 const evidence = [
   {
-    id: buildEvidenceId({ source: 'NWS', variable: 'temperature', timestamp: '2026-11-03T12:00:00Z' }),
+    id: buildEvidenceId({
+      source: 'NWS',
+      variable: 'temperature',
+      timestamp: '2026-11-03T12:00:00Z',
+    }),
     source: 'NWS',
     variable: 'temperature',
     timestamp: '2026-11-03T12:00:00.000Z',
@@ -24,7 +28,11 @@ const evidence = [
     label: 'NWS',
   },
   {
-    id: buildEvidenceId({ source: 'GFS', variable: 'temperature', timestamp: '2026-11-03T12:00:00Z' }),
+    id: buildEvidenceId({
+      source: 'GFS',
+      variable: 'temperature',
+      timestamp: '2026-11-03T12:00:00Z',
+    }),
     source: 'GFS',
     variable: 'temperature',
     timestamp: '2026-11-03T12:00:00.000Z',
@@ -42,7 +50,9 @@ afterEach(() => {
 
 describe('POST /api/ai/forecast-insight', () => {
   it('returns schema-valid insight JSON', async () => {
-    const response = await POST(request({ locationLabel: 'Cary, NC', variable: 'temperature', evidence }));
+    const response = await POST(
+      request({ locationLabel: 'Cary, NC', variable: 'temperature', evidence }),
+    );
     expect(response.status).toBe(200);
     const body = await response.json();
     expect(aiInsightResponseSchema.safeParse(body).success).toBe(true);
@@ -57,8 +67,12 @@ describe('POST /api/ai/forecast-insight', () => {
 
   it('enforces rate limit and returns schema-valid degraded response', async () => {
     vi.stubEnv('AI_RATE_LIMIT_PER_MINUTE', '1');
-    await POST(request({ locationLabel: 'Cary, NC', variable: 'temperature', evidence }, '203.0.113.9'));
-    const response = await POST(request({ locationLabel: 'Cary, NC', variable: 'temperature', evidence }, '203.0.113.9'));
+    await POST(
+      request({ locationLabel: 'Cary, NC', variable: 'temperature', evidence }, '203.0.113.9'),
+    );
+    const response = await POST(
+      request({ locationLabel: 'Cary, NC', variable: 'temperature', evidence }, '203.0.113.9'),
+    );
     expect(response.status).toBe(200);
     const body = await response.json();
     expect(aiInsightResponseSchema.safeParse(body).success).toBe(true);
@@ -67,8 +81,12 @@ describe('POST /api/ai/forecast-insight', () => {
 
   it('enforces daily spend cap and returns schema-valid degraded response', async () => {
     vi.stubEnv('AI_DAILY_REQUEST_CAP', '1');
-    await POST(request({ locationLabel: 'Cary, NC', variable: 'temperature', evidence }, '198.51.100.2'));
-    const response = await POST(request({ locationLabel: 'Cary, NC', variable: 'temperature', evidence }, '198.51.100.2'));
+    await POST(
+      request({ locationLabel: 'Cary, NC', variable: 'temperature', evidence }, '198.51.100.2'),
+    );
+    const response = await POST(
+      request({ locationLabel: 'Cary, NC', variable: 'temperature', evidence }, '198.51.100.2'),
+    );
     expect(response.status).toBe(200);
     const body = await response.json();
     expect(aiInsightResponseSchema.safeParse(body).success).toBe(true);

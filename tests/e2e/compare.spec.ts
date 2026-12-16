@@ -53,9 +53,24 @@ const MODEL_HOURLY = [
 
 const MODELS = {
   models: {
-    gfs: { modelId: 'ncep_gfs_seamless', retrievedAt: '2026-11-03T12:05:00Z', runTime: null, hourly: MODEL_HOURLY },
-    hrrr: { modelId: 'ncep_hrrr_conus', retrievedAt: '2026-11-03T12:06:00Z', runTime: null, hourly: MODEL_HOURLY },
-    ecmwf: { modelId: 'ecmwf_ifs025', retrievedAt: '2026-11-03T12:07:00Z', runTime: null, hourly: MODEL_HOURLY },
+    gfs: {
+      modelId: 'ncep_gfs_seamless',
+      retrievedAt: '2026-11-03T12:05:00Z',
+      runTime: null,
+      hourly: MODEL_HOURLY,
+    },
+    hrrr: {
+      modelId: 'ncep_hrrr_conus',
+      retrievedAt: '2026-11-03T12:06:00Z',
+      runTime: null,
+      hourly: MODEL_HOURLY,
+    },
+    ecmwf: {
+      modelId: 'ecmwf_ifs025',
+      retrievedAt: '2026-11-03T12:07:00Z',
+      runTime: null,
+      hourly: MODEL_HOURLY,
+    },
   },
   modelErrors: {},
 };
@@ -71,7 +86,13 @@ test.beforeEach(async ({ page }) => {
       json: {
         summary: 'Models are closely aligned for temperature.',
         plainLanguage: 'Temperatures are similar across sources.',
-        claims: [{ id: 'claim-1', text: 'NWS and GFS are close.', evidenceIds: ['ev:NWS:temperature:2026-11-03T17:00:00.000Z'] }],
+        claims: [
+          {
+            id: 'claim-1',
+            text: 'NWS and GFS are close.',
+            evidenceIds: ['ev:NWS:temperature:2026-11-03T17:00:00.000Z'],
+          },
+        ],
         meta: { degraded: false, reason: null },
       },
     }),

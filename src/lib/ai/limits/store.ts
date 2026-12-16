@@ -31,7 +31,11 @@ function hit(key: string, limit: number, windowMs: number): LimitResult {
     return { allowed: false, remaining: 0, resetAt: existing.resetAt };
   }
   existing.count += 1;
-  return { allowed: true, remaining: Math.max(0, limit - existing.count), resetAt: existing.resetAt };
+  return {
+    allowed: true,
+    remaining: Math.max(0, limit - existing.count),
+    resetAt: existing.resetAt,
+  };
 }
 
 export function checkRateLimit(clientKey: string, limitPerMinute: number): LimitResult {

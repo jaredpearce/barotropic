@@ -9,12 +9,21 @@ export function isAiSourceId(value: string): value is AiSourceId {
   return SOURCE_IDS.has(value);
 }
 
-export function buildEvidenceCatalog(series: ChartSeries[], variable: AiVariableId): EvidenceCatalogItem[] {
+export function buildEvidenceCatalog(
+  series: ChartSeries[],
+  variable: AiVariableId,
+): EvidenceCatalogItem[] {
   const items: EvidenceCatalogItem[] = [];
   for (const item of series) {
     if (!isAiSourceId(item.id)) continue;
     for (const point of item.points) {
-      const id = point.evidenceId ?? buildEvidenceId({ source: item.id, variable, timestamp: new Date(point.timestamp).toISOString() });
+      const id =
+        point.evidenceId ??
+        buildEvidenceId({
+          source: item.id,
+          variable,
+          timestamp: new Date(point.timestamp).toISOString(),
+        });
       items.push({
         id,
         source: item.id,
