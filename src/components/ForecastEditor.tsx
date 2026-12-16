@@ -22,7 +22,11 @@ import {
   mergeForecastValues,
   validateForecastDraft,
 } from '@/lib/forecast-workspace/fields';
-import { buildShareUrl, isSharePayloadTooLarge, sharePayloadFromDraft } from '@/lib/forecast-share/codec';
+import {
+  buildShareUrl,
+  isSharePayloadTooLarge,
+  sharePayloadFromDraft,
+} from '@/lib/forecast-share/codec';
 import { locationLabel, type LocationResult } from '@/lib/location';
 
 interface ForecastEditorProps {
@@ -335,13 +339,18 @@ export default function ForecastEditor({ forecastId }: ForecastEditorProps) {
       validStart: draft.validStart,
       values: draft.values,
       reasoning: draft.reasoning,
-      issuedAt: isSavedRevision && snapshot?.revision.createdAt ? new Date(snapshot.revision.createdAt).toISOString() : undefined,
+      issuedAt:
+        isSavedRevision && snapshot?.revision.createdAt
+          ? new Date(snapshot.revision.createdAt).toISOString()
+          : undefined,
       revisionNumber: isSavedRevision ? snapshot?.revision.revisionNumber : undefined,
       mode: 'met',
     });
     const size = isSharePayloadTooLarge(payload);
     if (size.tooLarge) {
-      setShareStatus('Share link is too large to encode safely. Shorten reasoning or field values.');
+      setShareStatus(
+        'Share link is too large to encode safely. Shorten reasoning or field values.',
+      );
       return;
     }
 
@@ -349,7 +358,9 @@ export default function ForecastEditor({ forecastId }: ForecastEditorProps) {
     const draftNote = isSavedRevision ? '' : ' (unsaved draft values)';
     try {
       await navigator.clipboard.writeText(url);
-      setShareStatus((size.warning ? 'Share link copied (large link).' : 'Share link copied.') + draftNote);
+      setShareStatus(
+        (size.warning ? 'Share link copied (large link).' : 'Share link copied.') + draftNote,
+      );
     } catch {
       window.prompt('Copy share link', url);
       setShareStatus('Copy the share link from the prompt.' + draftNote);
@@ -560,5 +571,3 @@ export default function ForecastEditor({ forecastId }: ForecastEditorProps) {
     </div>
   );
 }
-
-

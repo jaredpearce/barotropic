@@ -13,8 +13,10 @@ export function formatPlainLanguageForecast(payload: ShareForecastPayload): stri
   const lines: string[] = [];
 
   const tempParts: string[] = [];
-  if (values.high.trim()) tempParts.push(`high near ${formatShareValueWithUnit('high', values.high)}`);
-  if (values.low.trim()) tempParts.push(`low around ${formatShareValueWithUnit('low', values.low)}`);
+  if (values.high.trim())
+    tempParts.push(`high near ${formatShareValueWithUnit('high', values.high)}`);
+  if (values.low.trim())
+    tempParts.push(`low around ${formatShareValueWithUnit('low', values.low)}`);
   if (tempParts.length > 0) {
     lines.push(`Temperatures: ${tempParts.join(', ')}.`);
   } else {
@@ -48,11 +50,16 @@ export function formatPlainLanguageForecast(payload: ShareForecastPayload): stri
   return lines;
 }
 
-export function formatMeteorologicalRows(payload: ShareForecastPayload): Array<{ label: string; value: string }> {
+export function formatMeteorologicalRows(
+  payload: ShareForecastPayload,
+): Array<{ label: string; value: string }> {
   return [
     { label: 'High', value: formatShareValueWithUnit('high', payload.values.high) },
     { label: 'Low', value: formatShareValueWithUnit('low', payload.values.low) },
-    { label: 'Probability of precipitation', value: formatShareValueWithUnit('pop', payload.values.pop) },
+    {
+      label: 'Probability of precipitation',
+      value: formatShareValueWithUnit('pop', payload.values.pop),
+    },
     { label: 'Wind', value: valueOrMissing(payload.values.wind) },
     { label: 'Sky', value: valueOrMissing(payload.values.sky) },
     { label: 'Hazards', value: valueOrMissing(payload.values.hazards) },

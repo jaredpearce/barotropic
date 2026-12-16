@@ -453,7 +453,9 @@ describe('ForecastEditor integration', () => {
     await user.click(screen.getByRole('button', { name: 'Share' }));
 
     await waitFor(() => expect(writeText).toHaveBeenCalledTimes(2));
-    const draftPayload = decodeSharePayload(new URL(String(writeText.mock.calls[1][0])).searchParams.get('d'));
+    const draftPayload = decodeSharePayload(
+      new URL(String(writeText.mock.calls[1][0])).searchParams.get('d'),
+    );
     expect(draftPayload?.values.high).toBe('31');
     expect(draftPayload?.reasoning).toBe('Saved reasoning.');
     expect(draftPayload?.revisionNumber).toBeUndefined();
