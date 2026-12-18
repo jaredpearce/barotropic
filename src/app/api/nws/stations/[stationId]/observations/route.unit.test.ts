@@ -11,7 +11,7 @@ beforeEach(() => {
   vi.mocked(fetchFromNws).mockReset();
 });
 
-const params = { params: { stationId: 'kden' } };
+const params = { params: Promise.resolve({ stationId: 'kden' }) };
 
 function observationFeature() {
   return {

@@ -1,4 +1,4 @@
-@tailwind components;
+@config "../../../tailwind.config.ts";
 
 /* Application shell, map/sidebar split, and sidebar chrome. */
 

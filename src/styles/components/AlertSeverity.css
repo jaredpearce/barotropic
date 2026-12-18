@@ -1,4 +1,4 @@
-@tailwind components;
+@config "../../../tailwind.config.ts";
 
 /* CAP severity palette shared by alert cards and the highest-severity badge. */
 

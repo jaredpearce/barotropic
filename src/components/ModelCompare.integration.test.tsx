@@ -91,6 +91,7 @@ interface StubOptions {
   nwsStatus?: number;
   models?: unknown;
   modelsStatus?: number;
+  insight?: unknown;
 }
 
 function stubComparisonFetch({
@@ -98,6 +99,18 @@ function stubComparisonFetch({
   nwsStatus = 200,
   models = modelsResponse(),
   modelsStatus = 200,
+  insight = {
+    summary: 'Test insight summary.',
+    plainLanguage: 'Test plain language.',
+    claims: [
+      {
+        id: 'claim-1',
+        text: 'NWS is warmer at the selected point.',
+        evidenceIds: ['ev:NWS:temperature:2026-11-03T17:00:00.000Z'],
+      },
+    ],
+    meta: { degraded: false, reason: null },
+  },
 }: StubOptions = {}) {
   const fetchMock = vi.fn((input: RequestInfo | URL) => {
     const url = input instanceof Request ? input.url : input.toString();
@@ -108,20 +121,7 @@ function stubComparisonFetch({
       return Promise.resolve(Response.json(models, { status: modelsStatus }));
     }
     if (url.includes('/api/ai/forecast-insight')) {
-      return Promise.resolve(
-        Response.json({
-          summary: 'Test insight summary.',
-          plainLanguage: 'Test plain language.',
-          claims: [
-            {
-              id: 'claim-1',
-              text: 'NWS is warmer at the selected point.',
-              evidenceIds: ['ev:NWS:temperature:2026-11-03T17:00:00.000Z'],
-            },
-          ],
-          meta: { degraded: false, reason: null },
-        }),
-      );
+      return Promise.resolve(Response.json(insight));
     }
     return Promise.resolve(Response.json({ results: [] }));
   });
@@ -247,5 +247,25 @@ describe('ModelCompare integration', () => {
       await screen.findByText('No comparison data available for this location.'),
     ).toBeInTheDocument();
     expect(screen.queryByRole('img')).not.toBeInTheDocument();
+  });
+
+  it('falls back when the insight response is missing claims', async () => {
+    stubComparisonFetch({
+      insight: {
+        summary: 'Incomplete response.',
+        plainLanguage: 'Incomplete response.',
+        meta: { degraded: false, reason: null },
+      },
+    });
+
+    renderWithProviders(<ModelCompare width={720} />);
+
+    expect(
+      await screen.findByText(
+        'AI insight is unavailable right now. The comparison chart is still available.',
+        { selector: '.compare-ai-fallback' },
+      ),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'Temperature comparison' })).toBeInTheDocument();
   });
 });

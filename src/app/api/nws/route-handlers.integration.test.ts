@@ -92,7 +92,7 @@ describe('NWS route upstream errors', () => {
 
     const response = await getStationObservations(
       new Request('http://localhost/api/nws/stations/KRDU/observations'),
-      { params: { stationId: 'KRDU' } },
+      { params: Promise.resolve({ stationId: 'KRDU' }) },
     );
 
     expect(response.status).toBe(502);

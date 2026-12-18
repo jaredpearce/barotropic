@@ -17,9 +17,12 @@ const MAX_RANGE_MS = 31 * 24 * 60 * 60 * 1000;
 const DEFAULT_LIMIT = 20;
 const RANGE_LIMIT = 500;
 
-export async function GET(request: Request, { params }: { params: { stationId: string } }) {
+export async function GET(
+  request: Request,
+  { params }: { params: Promise<{ stationId: string }> },
+) {
   try {
-    const stationId = params.stationId?.trim().toUpperCase();
+    const stationId = (await params).stationId?.trim().toUpperCase();
 
     if (!stationId || stationId.length < 2) {
       return NextResponse.json(

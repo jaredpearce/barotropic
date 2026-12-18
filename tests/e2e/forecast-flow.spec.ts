@@ -1,16 +1,23 @@
 import { test, expect } from '@playwright/test';
 
+declare global {
+  interface Window {
+    __copiedShareUrl: string;
+  }
+}
+
 test('Use Case: create, reload, edit, and share a forecast', async ({ page }) => {
   await page.addInitScript(() => {
     // deterministic clipboard for share flow
-    // @ts-ignore
     window.__copiedShareUrl = '';
-    // @ts-ignore
-    navigator.clipboard = {
-      writeText: async (text: string) => {
-        window.__copiedShareUrl = text;
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: {
+        writeText: async (text: string) => {
+          window.__copiedShareUrl = text;
+        },
       },
-    };
+    });
   });
 
   await page.route('**/api/geocode?**', (route) =>

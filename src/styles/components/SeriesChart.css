@@ -1,4 +1,4 @@
-@tailwind components;
+@config "../../../tailwind.config.ts";
 
 /* Shared chart and legend styles for SeriesChart / SeriesLegend. */
 

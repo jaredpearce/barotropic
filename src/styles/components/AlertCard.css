@@ -1,4 +1,4 @@
-@tailwind components;
+@config "../../../tailwind.config.ts";
 
 /* Alert card. Severity custom properties are defined in AlertSeverity.css. */
 

@@ -1,4 +1,4 @@
-@tailwind components;
+@config "../../../tailwind.config.ts";
 
 /* Shared section chrome and request states for the weather sidebar panels. */
 

@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { buildEvidenceId } from '@/lib/ai/evidence-id';
 import { buildEvidenceCatalog } from '@/lib/ai/normalize';
-import type { AiInsightResponse } from '@/lib/ai/schema';
+import { isAiInsightResponse, type AiInsightResponse } from '@/lib/ai/schema';
 import { buildSeries, mapSeriesValues, type ChartSeries } from '@/lib/charts/series';
 import { chartVariableList, chartVariables, type ChartVariableId } from '@/lib/charts/variables';
 import { useModelComparison, type ComparisonSource } from '@/lib/hooks/use-model-comparison';
@@ -89,7 +89,13 @@ export default function ModelCompare({ width }: ModelCompareProps) {
       body: JSON.stringify({ locationLabel: location.label, variable: variableId, evidence }),
       signal: controller.signal,
     })
-      .then(async (response) => (await response.json()) as AiInsightResponse)
+      .then(async (response) => {
+        const payload: unknown = await response.json();
+        if (!response.ok || !isAiInsightResponse(payload)) {
+          throw new Error('Invalid AI insight response');
+        }
+        return payload;
+      })
       .then((payload) => {
         if (controller.signal.aborted) return;
         setInsight(payload);
