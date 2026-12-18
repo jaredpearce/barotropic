@@ -1,4 +1,4 @@
-@tailwind components;
+@config "../../../tailwind.config.ts";
 
 /* Condition tile used by current conditions and the conditions page. */
 

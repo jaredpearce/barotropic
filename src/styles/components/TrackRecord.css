@@ -1,4 +1,4 @@
-@tailwind components;
+@config "../../../tailwind.config.ts";
 
 /* Track record screen and forecast table. */
 

@@ -4,9 +4,10 @@
  * - component-owned styles, imported in cascade order
  *
  * Next compiles each imported CSS file independently, so every component
- * stylesheet declares its own `@tailwind components` before using `@layer
- * components`.
+ * stylesheet loads the legacy Tailwind config before using `@apply`.
  */
+@config "../../tailwind.config.ts";
+
 @import './tokens.css';
 @import './weather-icons.css';
 @import './components/AppLayout.css';
@@ -30,9 +31,7 @@
 @import './components/TrackRecord.css';
 @import './components/ShareCard.css';
 
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
 
 @layer base {
   html {

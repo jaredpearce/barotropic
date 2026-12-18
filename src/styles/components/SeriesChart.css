@@ -1,4 +1,4 @@
-@tailwind components;
+@config "../../../tailwind.config.ts";
 
 /* Shared chart and legend styles for SeriesChart / SeriesLegend. */
 
@@ -74,3 +74,25 @@
     border-bottom: 1px solid var(--color-border);
   }
 }
+
+  .series-chart-data tr[data-highlighted='true'] {
+    background: rgba(56, 189, 248, 0.14);
+  }
+
+  .compare-ai-panel {
+    @apply mt-4 rounded-lg p-4;
+    border: 1px solid var(--color-border-secondary);
+    background: rgba(15, 23, 42, 0.35);
+  }
+
+  .compare-ai-panel-header { @apply mb-2 flex items-center gap-3; }
+  .compare-ai-panel-header h2 { @apply text-sm font-semibold uppercase tracking-wide; }
+  .compare-ai-summary { @apply text-sm; color: var(--color-text-primary); }
+  .compare-ai-plain { @apply mt-2 text-sm; color: var(--color-text-secondary); }
+  .compare-ai-fallback { @apply mb-2 rounded p-2 text-sm; background: rgba(245, 158, 11, 0.12); color: #fcd34d; }
+  .compare-ai-claims { @apply mt-3; }
+  .compare-ai-claims-label { @apply mb-2 text-xs uppercase tracking-wide; color: var(--color-text-tertiary); }
+  .compare-ai-claim-list { @apply flex flex-col gap-2; list-style: none; margin: 0; padding: 0; }
+  .compare-ai-claim { @apply w-full rounded p-2 text-left text-sm; border: 1px solid var(--color-border-secondary); color: var(--color-text-secondary); background: transparent; }
+  .compare-ai-claim:hover { border-color: var(--color-accent-sky); color: var(--color-text-primary); }
+  .compare-ai-claim.is-selected { border-color: #38bdf8; background: rgba(56, 189, 248, 0.12); color: var(--color-text-primary); }

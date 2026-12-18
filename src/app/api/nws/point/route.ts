@@ -18,6 +18,7 @@ import {
   LatestObservationSchema,
   ObservationStationsSchema,
 } from '@/lib/schemas';
+import type { LatestObservation } from '@/lib/schemas/nws';
 import {
   normalizeNwsQuantityValue,
   normalizeNwsWindDirection,
@@ -148,7 +149,7 @@ export async function GET(request: Request) {
     const stationId = stationUrl ? extractStationId(stationUrl) : null;
     const stationCoordinates = normalizeObservationStations(stations);
 
-    let currentConditions: Awaited<ReturnType<typeof fetchFromNws>> | null = null;
+    let currentConditions: LatestObservation | null = null;
     if (stationId) {
       try {
         currentConditions = await fetchFromNws(

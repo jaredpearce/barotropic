@@ -1,4 +1,4 @@
-@tailwind components;
+@config "../../../tailwind.config.ts";
 
 /* Active alerts list. Shared section chrome lives in WeatherPanel.css. */
 

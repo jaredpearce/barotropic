@@ -91,6 +91,7 @@ interface StubOptions {
   nwsStatus?: number;
   models?: unknown;
   modelsStatus?: number;
+  insight?: unknown;
 }
 
 function stubComparisonFetch({
@@ -98,6 +99,18 @@ function stubComparisonFetch({
   nwsStatus = 200,
   models = modelsResponse(),
   modelsStatus = 200,
+  insight = {
+    summary: 'Test insight summary.',
+    plainLanguage: 'Test plain language.',
+    claims: [
+      {
+        id: 'claim-1',
+        text: 'NWS is warmer at the selected point.',
+        evidenceIds: ['ev:NWS:temperature:2026-11-03T17:00:00.000Z'],
+      },
+    ],
+    meta: { degraded: false, reason: null },
+  },
 }: StubOptions = {}) {
   const fetchMock = vi.fn((input: RequestInfo | URL) => {
     const url = input instanceof Request ? input.url : input.toString();
@@ -106,6 +119,9 @@ function stubComparisonFetch({
     }
     if (url.includes('/api/open-meteo/forecast')) {
       return Promise.resolve(Response.json(models, { status: modelsStatus }));
+    }
+    if (url.includes('/api/ai/forecast-insight')) {
+      return Promise.resolve(Response.json(insight));
     }
     return Promise.resolve(Response.json({ results: [] }));
   });
@@ -133,6 +149,27 @@ describe('ModelCompare integration', () => {
     expect(within(legend).getByText('Run: 2026-11-03T11:00:00Z')).toBeInTheDocument();
     expect(within(legend).getAllByText('Run: unavailable')).toHaveLength(3);
     expect(within(legend).getAllByText(/^Retrieved:/)).toHaveLength(4);
+  });
+
+  it('highlights chart evidence when a claim is clicked', async () => {
+    stubComparisonFetch();
+    const user = userEvent.setup();
+    renderWithProviders(<ModelCompare width={720} />);
+
+    const claim = await screen.findByRole('button', {
+      name: /NWS is warmer at the selected point/i,
+    });
+    await user.click(claim);
+
+    expect(claim).toHaveAttribute('aria-pressed', 'true');
+    const highlightedRows = document.querySelectorAll('[data-highlighted="true"]');
+    expect(highlightedRows.length).toBeGreaterThan(0);
+    expect(
+      Array.from(highlightedRows).some(
+        (el) =>
+          el.getAttribute('data-evidence-id') === 'ev:NWS:temperature:2026-11-03T17:00:00.000Z',
+      ),
+    ).toBe(true);
   });
 
   it('switches the plotted variable and unit label', async () => {
@@ -210,5 +247,25 @@ describe('ModelCompare integration', () => {
       await screen.findByText('No comparison data available for this location.'),
     ).toBeInTheDocument();
     expect(screen.queryByRole('img')).not.toBeInTheDocument();
+  });
+
+  it('falls back when the insight response is missing claims', async () => {
+    stubComparisonFetch({
+      insight: {
+        summary: 'Incomplete response.',
+        plainLanguage: 'Incomplete response.',
+        meta: { degraded: false, reason: null },
+      },
+    });
+
+    renderWithProviders(<ModelCompare width={720} />);
+
+    expect(
+      await screen.findByText(
+        'AI insight is unavailable right now. The comparison chart is still available.',
+        { selector: '.compare-ai-fallback' },
+      ),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'Temperature comparison' })).toBeInTheDocument();
   });
 });

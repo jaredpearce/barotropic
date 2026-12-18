@@ -81,6 +81,22 @@ test.beforeEach(async ({ page }) => {
   await page.route('**/api/nws/alerts/point**', (route) =>
     route.fulfill({ json: { point: { latitude: 35.79, longitude: -78.78 }, alerts: [] } }),
   );
+  await page.route('**/api/ai/forecast-insight', (route) =>
+    route.fulfill({
+      json: {
+        summary: 'Models are closely aligned for temperature.',
+        plainLanguage: 'Temperatures are similar across sources.',
+        claims: [
+          {
+            id: 'claim-1',
+            text: 'NWS and GFS are close.',
+            evidenceIds: ['ev:NWS:temperature:2026-11-03T17:00:00.000Z'],
+          },
+        ],
+        meta: { degraded: false, reason: null },
+      },
+    }),
+  );
 });
 
 test('Use Case: renders the comparison chart with a measured width', async ({ page }) => {
@@ -89,15 +105,12 @@ test('Use Case: renders the comparison chart with a measured width', async ({ pa
   const svg = page.locator('svg[role="img"][aria-label="Temperature comparison"]');
   await expect(svg).toBeVisible();
 
-  // The responsive wrapper must have real height; visx's ParentSize collapses
-  // to zero height in an auto-height container and clips the whole chart.
   const wrapper = page.locator('.series-chart-responsive');
   const wrapperBox = await wrapper.boundingBox();
   const svgBox = await svg.boundingBox();
   expect(wrapperBox?.height ?? 0).toBeGreaterThan(100);
   expect(svgBox?.height ?? 0).toBeGreaterThan(100);
 
-  // Axes and at least one data line should be painted inside the SVG.
   const painted = await svg.evaluate((element) => ({
     paths: element.querySelectorAll('path').length,
     ticks: element.querySelectorAll('text').length,
@@ -105,7 +118,6 @@ test('Use Case: renders the comparison chart with a measured width', async ({ pa
   expect(painted.paths).toBeGreaterThan(0);
   expect(painted.ticks).toBeGreaterThan(0);
 
-  // A clipped chart still has a layout box, so verify the plot is hit-testable.
   const centreHitsSvg = await page.evaluate(() => {
     const element = document.querySelector('svg[role="img"]');
     if (!element) return false;
@@ -114,4 +126,8 @@ test('Use Case: renders the comparison chart with a measured width', async ({ pa
     return hit === element || element.contains(hit);
   });
   expect(centreHitsSvg).toBe(true);
+
+  await expect(page.getByRole('heading', { name: 'AI insight' })).toBeVisible();
+  await page.getByRole('button', { name: /NWS and GFS are close/i }).click();
+  await expect(page.locator('[data-highlighted="true"]').first()).toBeVisible();
 });
